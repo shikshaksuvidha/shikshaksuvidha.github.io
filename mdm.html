@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>पीएम पोषण (MDM) एवं अंडा/मौसमी फल पंजी (वर्ग 1–5)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Hindi & English Crisp Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .register-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .register-scroll::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 4px;
+    }
+    .register-scroll::-webkit-scrollbar-thumb {
+      background: #64748b;
+      border-radius: 4px;
+    }
+
+    /* Official Departmental Register Table Styling */
+    .dept-table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 11px;
+      background: #ffffff;
+      color: #000000;
+    }
+    .dept-table th, .dept-table td {
+      border: 1px solid #334155;
+      padding: 4px 5px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .dept-table th {
+      background-color: #f8fafc;
+      font-weight: 700;
+    }
+
+    /* Print Stylesheet for A4 Landscape Official Register */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only-area {
+        display: block !important;
+        width: 100% !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .register-scroll {
+        overflow: visible !important;
+      }
+      .dept-table {
+        font-size: 9pt !important;
+        width: 100% !important;
+      }
+      .dept-table th, .dept-table td {
+        border: 1px solid #000000 !important;
+        padding: 3px 4px !important;
+      }
+    }
+  </style>
+</head>
+<body class="pb-24">
+
+  <!-- Toast Notification Banner (Replaces alert) -->
+  <div id="toastBox" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] px-4 py-3 rounded-xl shadow-xl text-white font-medium text-sm flex items-center justify-between transition-all duration-300 no-print">
+    <span id="toastText">संदेश</span>
+    <button onclick="hideToast()" class="ml-3 text-white/80 hover:text-white font-bold text-lg leading-none">&times;</button>
+  </div>
+
+  <!-- Custom Confirmation Modal (Replaces confirm) -->
+  <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200">
+      <h3 id="confirmTitle" class="text-lg font-bold text-slate-900 mb-2">पुष्टि करें</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600 mb-5 leading-relaxed"></p>
+      <div class="flex gap-3 justify-end">
+        <button id="confirmCancelBtn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm">रद्द करें</button>
+        <button id="confirmOkBtn" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm">हाँ, आगे बढ़ें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 1. FIRST-TIME REGISTRATION SCREEN ==================== -->
+  <div id="setupScreen" class="min-h-screen bg-gradient-to-br from-indigo-950 via-indigo-900 to-slate-900 flex items-center justify-center p-4 hidden no-print">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-indigo-100">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-600 flex items-center justify-center text-2xl font-extrabold border border-amber-200">
+          🍛
+        </div>
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">वर्ग 1 से 5 • ऑफ़लाइन पंजी टूल</span>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">विद्यालय पंजीकरण (Setup)</h1>
+        </div>
+      </div>
+
+      <p class="text-sm text-slate-600 mb-5 leading-relaxed">
+        एक बार अपने विद्यालय का विवरण दर्ज करें। सारा डेटा <strong>केवल आपके फ़ोन में ही सुरक्षित</strong> रहेगा—किसी सर्वर पर नहीं भेजा जाएगा।
+      </p>
+
+      <form id="setupForm" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">जिला का नाम <span class="text-rose-500">*</span></label>
+            <input type="text" id="setupDistrict" required placeholder="जैसे: मधेपुरा"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">प्रखंड का नाम <span class="text-rose-500">*</span></label>
+            <input type="text" id="setupBlock" required placeholder="जैसे: गम्हरिया"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">पंचायत का नाम <span class="text-rose-500">*</span></label>
+            <input type="text" id="setupPanchayat" required placeholder="जैसे: बभनी"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">विद्यालय का UDISE Code <span class="text-rose-500">*</span></label>
+            <input type="text" id="setupUdise" required inputmode="numeric" maxlength="15" placeholder="जैसे: 10110600119"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-bold tracking-wide text-indigo-800" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">विद्यालय / वि०शि०स० का नाम <span class="text-rose-500">*</span></label>
+          <input type="text" id="setupSchool" required placeholder="जैसे: नव०प्रा०वि० चुनहा बभनी"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-medium" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">शुरुआती चावल अवशेष (कि०ग्रा० में)</label>
+          <input type="number" step="0.001" min="0" id="setupInitialRice" placeholder="जैसे: 555.000" value="555.000"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-bold text-emerald-700" />
+          <p class="text-[11px] text-slate-500 mt-1">यह पहले महीने का ‘पूर्व का अवशेष’ बनेगा। अगले महीनों में बचा चावल अपने-आप आगे जुड़ जाएगा।</p>
+        </div>
+
+        <div class="pt-2 flex flex-col gap-2.5">
+          <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-indigo-700 hover:bg-indigo-800 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-indigo-700/25 transition">
+            विवरण सुरक्षित करें और ऐप शुरू करें →
+          </button>
+          <button type="button" onclick="loadSampleDec2026(true)" class="w-full py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold text-xs sm:text-sm transition">
+            ⚡ टेस्टिंग के लिए दिसम्बर 2026 का नमूना डेटा भरें
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 2. MAIN APPLICATION CONTAINER ==================== -->
+  <div id="mainApp" class="hidden">
+    
+    <!-- Top Header -->
+    <header class="bg-gradient-to-r from-indigo-950 via-indigo-900 to-blue-900 text-white shadow-lg no-print">
+      <div class="max-w-5xl mx-auto px-4 py-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[11px] font-extrabold tracking-wide">वर्ग 1–5</span>
+              <span class="text-xs text-indigo-200 font-medium" id="headerSchoolMeta">प्रखंड: — | पंचायत: —</span>
+            </div>
+            <h1 class="text-base sm:text-xl font-extrabold mt-1 leading-snug" id="headerMainTitle">
+              प्रधानमंत्री पोषण शक्ति निर्माण योजना, मधेपुरा
+            </h1>
+            <p class="text-xs sm:text-sm text-indigo-100 font-medium mt-0.5" id="headerSchoolName">
+              वि०शि०स० का नाम : —
+            </p>
+          </div>
+          <button onclick="switchTab('settings')" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 shrink-0" title="सेटिंग्स एवं बैकअप">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Month & Year Selector Bar -->
+        <div class="mt-3.5 bg-white/10 backdrop-blur-xs rounded-2xl p-2.5 border border-white/15 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-indigo-200 pl-1">माह चुनें:</span>
+            <select id="monthSelect" onchange="onMonthChange()" class="bg-white text-slate-900 font-bold text-sm rounded-xl px-3 py-1.5 outline-none cursor-pointer">
+              <option value="01">जनवरी</option>
+              <option value="02">फरवरी</option>
+              <option value="03">मार्च</option>
+              <option value="04">अप्रैल</option>
+              <option value="05">मई</option>
+              <option value="06">जून</option>
+              <option value="07">जुलाई</option>
+              <option value="08">अगस्त</option>
+              <option value="09">सितम्बर</option>
+              <option value="10">अक्टूबर</option>
+              <option value="11">नवम्बर</option>
+              <option value="12" selected>दिसम्बर</option>
+            </select>
+            <select id="yearSelect" onchange="onMonthChange()" class="bg-white text-slate-900 font-bold text-sm rounded-xl px-3 py-1.5 outline-none cursor-pointer">
+              <option value="2025">2025</option>
+              <option value="2026" selected>2026</option>
+              <option value="2027">2027</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-amber-200 font-semibold" id="carryForwardBadge">पूर्व अवशेष: 555.000 कि०ग्रा०</span>
+            <button type="button" onclick="openOverrideModal()" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold text-white" title="इस माह का पूर्व अवशेष मैन्युअल बदलें">
+              ✏️ बदलें
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Manual Opening Rice Override Inline Bar -->
+    <div id="openingOverrideBar" class="max-w-5xl mx-auto px-4 mt-3 hidden no-print">
+      <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs text-amber-950">
+          <strong>मासिक पूर्व अवशेष समायोजन:</strong> इस माह के लिए ऑटो कैरी-फॉरवर्ड के बजाय अलग शुरुआती चावल (कि०ग्रा०) सेट करें।
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="number" step="0.001" min="0" id="manualOpeningInput" placeholder="कि०ग्रा०" class="w-28 px-3 py-1.5 rounded-xl border border-amber-400 bg-white text-sm font-bold" />
+          <button type="button" onclick="saveManualOpeningOverride()" class="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold">लागू करें</button>
+          <button type="button" onclick="clearManualOpeningOverride()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold">ऑटो रखें</button>
+          <button type="button" onclick="closeOverrideModal()" class="text-slate-500 font-bold px-1.5">&times;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Monthly Stock Summary Strip (Exact Sequence: पूर्व अवशेष -> प्राप्त -> कुल योग -> माह में व्यय -> अवशेष) -->
+    <section class="max-w-5xl mx-auto px-4 mt-4 no-print">
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <div class="bg-white rounded-2xl p-3 shadow-xs border border-slate-200/80">
+          <div class="text-[11px] font-bold text-slate-500">1. पूर्व का अवशेष</div>
+          <div class="text-sm sm:text-base font-extrabold text-slate-800 mt-0.5" id="statOpeningRice">0.000 kg</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3 shadow-xs border border-slate-200/80">
+          <div class="text-[11px] font-bold text-slate-500">2. वर्तमान में प्राप्त</div>
+          <div class="text-sm sm:text-base font-extrabold text-emerald-700 mt-0.5" id="statReceivedRice">0.000 kg</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3 shadow-xs border border-slate-200/80">
+          <div class="text-[11px] font-bold text-slate-500">3. कुल योग (चावल)</div>
+          <div class="text-sm sm:text-base font-extrabold text-indigo-800 mt-0.5" id="statTotalAvailableRice">0.000 kg</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3 shadow-xs border border-slate-200/80">
+          <div class="text-[11px] font-bold text-slate-500">4. माह में व्यय</div>
+          <div class="text-sm sm:text-base font-extrabold text-amber-700 mt-0.5" id="statConsumedRice">0.000 kg</div>
+        </div>
+
+        <div class="col-span-2 sm:col-span-1 bg-emerald-50/70 rounded-2xl p-3 shadow-xs border border-emerald-200">
+          <div class="text-[11px] font-bold text-emerald-900">5. अवशेष (शेष चावल)</div>
+          <div class="text-sm sm:text-base font-extrabold text-emerald-700 mt-0.5" id="statClosingRice">0.000 kg</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: DAILY MEAL ENTRY (दैनिक एंट्री) ==================== -->
+    <main id="tab-daily" class="max-w-5xl mx-auto px-4 mt-4 space-y-5 no-print">
+      
+      <!-- Daily Entry Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900" id="formHeadingTitle">नयी दैनिक भोजन एंट्री (वर्ग 1–5)</h2>
+            <p class="text-xs text-slate-500">तारीख और बच्चों की संख्या भरें, सभी मदों की मात्रा व राशि अपने-आप निकल आएगी</p>
+          </div>
+          <button type="button" id="cancelEditBtn" onclick="resetEntryForm()" class="hidden px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">
+            रद्द करें
+          </button>
+        </div>
+
+        <form id="dailyEntryForm" class="space-y-4">
+          <input type="hidden" id="editingEntryId" value="" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <!-- Date Picker -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">दिनांक <span class="text-rose-500">*</span></label>
+              <input type="date" id="entryDate" required onchange="onDateOrStudentChange()"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-bold text-slate-900" />
+              <div class="mt-1 flex items-center gap-1.5">
+                <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700" id="detectedDayBadge">दिन: —</span>
+                <span id="sundayWarning" class="hidden text-[11px] font-bold text-rose-600">⚠️ रविवार है!</span>
+              </div>
+            </div>
+
+            <!-- Present Students -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">उपस्थित बच्चों की संख्या <span class="text-rose-500">*</span></label>
+              <input type="number" id="presentStudents" min="0" max="2000" required placeholder="जैसे: 65" oninput="syncBeneficiaryFromPresent()"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none text-base font-bold text-slate-900" />
+            </div>
+
+            <!-- Beneficiary Students -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">लाभान्वित छात्रों की संख्या <span class="text-rose-500">*</span></label>
+              <input type="number" id="beneficiaryStudents" min="0" max="2000" required placeholder="जैसे: 65" oninput="onBeneficiaryManualInput()"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none text-base font-bold text-indigo-700" />
+            </div>
+          </div>
+
+          <!-- FRIDAY SPECIAL SECTION: Egg & Fruit Student Counts -->
+          <div id="fridayEggFruitBox" class="hidden bg-amber-50/90 border border-amber-300 rounded-2xl p-4 space-y-3 transition-all">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">🥚🍌</span>
+                <div>
+                  <h3 class="text-xs sm:text-sm font-extrabold text-amber-950">शुक्रवार विशेष: अंडा एवं मौसमी फल विवरण</h3>
+                  <p class="text-[11px] text-amber-800">संख्या भरते ही अंडा/फल पंजी में अपने-आप जुड़ जाएगी (खाली छोड़ने पर पेन से भरने हेतु खाली रहेगा)</p>
+                </div>
+              </div>
+              <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-200/80 text-amber-950" id="fridayRateBadge">दर: ₹5.00 / छात्र</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-bold text-amber-950 mb-1">अंडा खाने वाले बच्चों की संख्या</label>
+                <input type="number" id="eggStudentsInput" min="0" max="2000" placeholder="जैसे: 50" oninput="onEggCountInput()"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-amber-400 bg-white focus:border-amber-600 focus:ring-2 focus:ring-amber-200 outline-none text-base font-extrabold text-slate-900" />
+                <div class="text-[11px] font-bold text-amber-900 mt-1" id="eggCostPreview">अंडा मद में व्यय: ₹0.00</div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-amber-950 mb-1">फल खाने वाले बच्चों की संख्या</label>
+                <input type="number" id="fruitStudentsInput" min="0" max="2000" placeholder="जैसे: 15" oninput="onFruitCountInput()"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-amber-400 bg-white focus:border-amber-600 focus:ring-2 focus:ring-amber-200 outline-none text-base font-extrabold text-slate-900" />
+                <div class="text-[11px] font-bold text-amber-900 mt-1" id="fruitCostPreview">फल मद में व्यय: ₹0.00</div>
+              </div>
+            </div>
+
+            <div id="fridayMismatchWarning" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+              ⚠️ ध्यान दें: अंडा और फल खाने वाले बच्चों का योग कुल लाभान्वित छात्रों से अलग है!
+            </div>
+          </div>
+
+          <!-- Rice Receipt Toggle -->
+          <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5">
+            <label class="flex items-center gap-2.5 cursor-pointer select-none">
+              <input type="checkbox" id="riceReceivedCheck" onchange="toggleRiceReceiptInput()" class="w-5 h-5 rounded text-emerald-600 focus:ring-emerald-500 accent-emerald-600" />
+              <span class="text-sm font-bold text-emerald-950">इस दिन चावल प्राप्त हुआ?</span>
+            </label>
+            <div id="riceReceiptBox" class="hidden mt-3 pt-3 border-t border-emerald-200/80 grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+              <div>
+                <label class="block text-xs font-bold text-emerald-900 mb-1">प्राप्त चावल (कि०ग्रा० में)</label>
+                <input type="number" step="0.001" min="0" id="riceReceivedKg" placeholder="जैसे: 250.000" oninput="updateLivePreview()"
+                  class="w-full px-3.5 py-2 rounded-xl border border-emerald-300 bg-white focus:border-emerald-600 outline-none text-base font-extrabold text-emerald-800" />
+              </div>
+              <p class="text-xs text-emerald-800 leading-relaxed">
+                नोट: यह मात्रा इस माह के ‘वर्तमान में प्राप्त’ चावल में स्वतः जुड़ जाएगी और अभ्युक्ति में भी दर्ज होगी।
+              </p>
+            </div>
+          </div>
+
+          <!-- Live Auto-Calculator Preview Card -->
+          <div id="liveCalcCard" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold text-slate-700 tracking-wide">⚡ लाइव ऑटो-कैलकुलेटर</span>
+              <span class="text-xs font-extrabold text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-full" id="previewTotalExpense">कुल व्यय राशि: ₹0.00</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-xs">
+              <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                <div class="text-slate-500 font-semibold">चावल (100g)</div>
+                <div class="font-extrabold text-slate-900 mt-0.5" id="prevRice">0.000 kg</div>
+              </div>
+              <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                <div class="text-slate-500 font-semibold" id="prevDalLabel">दाल/चना/सोयाबीन</div>
+                <div class="font-extrabold text-slate-900 mt-0.5" id="prevDal">0.00 kg | ₹0.00</div>
+              </div>
+              <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                <div class="text-slate-500 font-semibold">मसाला/नमक (5g)</div>
+                <div class="font-extrabold text-slate-900 mt-0.5" id="prevMasala">0.000 kg | ₹0.00</div>
+              </div>
+              <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                <div class="text-slate-500 font-semibold" id="prevSabjiLabel">आलू/हरी सब्जी</div>
+                <div class="font-extrabold text-slate-900 mt-0.5" id="prevSabji">0.00 kg | ₹0.00</div>
+              </div>
+              <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                <div class="text-slate-500 font-semibold">तेल (5g)</div>
+                <div class="font-extrabold text-slate-900 mt-0.5" id="prevOil">0.000 kg | ₹0.00</div>
+              </div>
+              <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                <div class="text-slate-500 font-semibold">जलावन/LPG Gas (10g)</div>
+                <div class="font-extrabold text-slate-900 mt-0.5" id="prevFuel">0.000 kg | ₹0.00</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Remarks + Submit -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 mb-1">अभ्युक्ति (वैकल्पिक)</label>
+              <input type="text" id="entryRemarks" placeholder="जैसे: मेन्यू विवरण या विशेष टिप्पणी (खाली छोड़ सकते हैं)"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 outline-none text-sm" />
+            </div>
+            <button type="submit" id="saveEntryBtn" class="w-full py-3 px-5 rounded-xl bg-indigo-700 hover:bg-indigo-800 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-indigo-700/20 transition">
+              💾 एंट्री सुरक्षित करें
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Saved Daily Entries List -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900" id="entriesListTitle">दिसम्बर 2026 की दर्ज प्रविष्टियाँ</h3>
+            <p class="text-[11px] text-slate-500" id="entriesSubStats">कुल संचालित दिन: 0 | कुल लाभान्वित बच्चे: 0 | माह का कुल परिवर्तन व्यय: ₹0.00</p>
+          </div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700" id="entriesCountBadge">0 दिन</span>
+        </div>
+
+        <div id="dailyEntriesContainer" class="space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== TAB 2: BHOJAN PANJI REGISTER (भोजन पंजी) ==================== -->
+    <main id="tab-bhojan" class="max-w-6xl mx-auto px-4 mt-4 space-y-4 hidden">
+      <!-- Action Toolbar -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">📋 भोजन पंजी (विभागीय प्रारूप)</h2>
+          <p class="text-xs text-slate-500">प्रिंट निकालने या Excel (CSV) डाउनलोड करने के लिए दाईं ओर बटन दबाएँ</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportBhojanCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs">
+            📊 Excel (CSV) डाउनलोड
+          </button>
+          <button onclick="printSpecificRegister('bhojan')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs">
+            🖨️ भोजन पंजी प्रिंट / PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable Bhojan Register Container -->
+      <div id="bhojanPrintWrapper" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+        <div class="register-scroll overflow-x-auto">
+          <div id="bhojanRegisterContent" class="min-w-[1020px]">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== TAB 3: ANDA / PHAL PANJI REGISTER (अंडा/फल पंजी) ==================== -->
+    <main id="tab-egg" class="max-w-6xl mx-auto px-4 mt-4 space-y-4 hidden">
+      <!-- Info & Action Toolbar -->
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div>
+          <h2 class="text-sm sm:text-base font-extrabold text-amber-950">🥚 अंडा / मौसमी फल से संबंधित पोषाहार पंजी (शुक्रवार विशेष)</h2>
+          <p class="text-xs text-amber-800 mt-0.5 leading-relaxed">
+            भोजन पंजी से सभी <strong>शुक्रवार</strong> की तारीखें, <strong>अंडा एवं फल खाने वाले बच्चों की संख्या</strong> तथा दर (@ ₹<span id="eggRateDisplay">5.00</span>/छात्र) के अनुसार <strong>व्यय राशि</strong> स्वतः अपडेट हो गई है।
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button onclick="exportEggCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs">
+            📊 Excel (CSV) डाउनलोड
+          </button>
+          <button onclick="printSpecificRegister('egg')" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-xs">
+            🖨️ अंडा/फल पंजी प्रिंट / PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable Egg/Fruit Register Container -->
+      <div id="eggPrintWrapper" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+        <div class="register-scroll overflow-x-auto">
+          <div id="eggRegisterContent" class="min-w-[940px]">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== TAB 4: SETTINGS & BACKUP (सेटिंग्स / बैकअप) ==================== -->
+    <main id="tab-settings" class="max-w-5xl mx-auto px-4 mt-4 space-y-5 hidden no-print">
+      
+      <!-- School Profile Edit -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mb-1">🏫 विद्यालय एवं जिला विवरण</h2>
+        <p class="text-xs text-slate-500 mb-4">यहाँ से आप जिला, प्रखंड, पंचायत, विद्यालय का नाम, UDISE Code या शुरुआती चावल अवशेष बदल सकते हैं।</p>
+        
+        <form id="editProfileForm" class="space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">जिला का नाम (मुख्य हेडिंग में दिखेगा)</label>
+              <input type="text" id="editDistrict" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">प्रखंड का नाम</label>
+              <input type="text" id="editBlock" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">पंचायत का नाम</label>
+              <input type="text" id="editPanchayat" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">विद्यालय का UDISE Code</label>
+              <input type="text" id="editUdise" required inputmode="numeric" maxlength="15" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-indigo-800" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 mb-1">विद्यालय / वि०शि०स० का नाम</label>
+              <input type="text" id="editSchool" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">प्रथम माह का शुरुआती चावल अवशेष (कि०ग्रा०)</label>
+              <input type="number" step="0.001" min="0" id="editInitialRice" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-emerald-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">अंडा / मौसमी फल प्रति छात्र दर (₹)</label>
+              <input type="number" step="0.01" min="0" id="editEggRate" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-amber-700" />
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-sm">
+              ✅ प्रोफ़ाइल व दर सुरक्षित करें
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Class 1-5 Per-Student Rate Configuration -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">⚖️ प्रति छात्र दर एवं मात्रा नियम (वर्ग 1–5)</h2>
+            <p class="text-xs text-slate-500">मानक दरें पहले से सेट हैं। आवश्यकता पड़ने पर आप यहाँ मात्रा (ग्राम) या दर (₹) बदल सकते हैं।</p>
+          </div>
+          <button type="button" onclick="resetDefaultRates()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+            डिफ़ॉल्ट दरें वापस लाएँ
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse border border-slate-200">
+            <thead>
+              <tr class="bg-slate-100 text-slate-800">
+                <th class="border border-slate-200 p-2 text-left">दिन / मद</th>
+                <th class="border border-slate-200 p-2">चावल (g)</th>
+                <th class="border border-slate-200 p-2">दाल/चना/सोयाबीन (g)</th>
+                <th class="border border-slate-200 p-2">दाल/चना/सोयाबीन (₹)</th>
+                <th class="border border-slate-200 p-2">मसाला (g)</th>
+                <th class="border border-slate-200 p-2">मसाला (₹)</th>
+                <th class="border border-slate-200 p-2">आलू/हरी सब्जी (g)</th>
+                <th class="border border-slate-200 p-2">आलू/हरी सब्जी (₹)</th>
+                <th class="border border-slate-200 p-2">तेल (g)</th>
+                <th class="border border-slate-200 p-2">तेल (₹)</th>
+                <th class="border border-slate-200 p-2">जलावन (g)</th>
+                <th class="border border-slate-200 p-2">जलावन (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="ratesTableBody">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-3">
+          <button type="button" onclick="saveRatesTable()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">
+            💾 दर तालिका सुरक्षित करें
+          </button>
+        </div>
+      </div>
+
+      <!-- JSON Backup, Restore & Testing Utilities -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">🔒 डेटा बैकअप, रिस्टोर एवं टेस्टिंग</h2>
+          <p class="text-xs text-slate-500 mt-0.5">आपका सारा डेटा केवल इसी फ़ोन पर सुरक्षित रहता है। फ़ोन बदलने या सुरक्षित रखने के लिए JSON बैकअप फ़ाइल डाउनलोड कर सकते हैं।</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5">
+          <button type="button" onclick="downloadJsonBackup()" class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold text-xs">
+            📤 JSON बैकअप डाउनलोड करें
+          </button>
+          <label class="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs cursor-pointer">
+            📥 JSON बैकअप रिस्टोर करें
+            <input type="file" id="restoreJsonInput" accept=".json,application/json" onchange="handleJsonRestore(event)" class="hidden" />
+          </label>
+          <button type="button" onclick="loadSampleDec2026(false)" class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs">
+            🧪 दिसम्बर 2026 नमूना डेटा भरें
+          </button>
+          <button type="button" onclick="confirmClearAllData()" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs">
+            🗑️ डेटा रीसेट करें
+          </button>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Bottom Mobile Navigation Bar -->
+    <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 shadow-lg z-40 no-print">
+      <div class="max-w-5xl mx-auto grid grid-cols-4 h-16">
+        <button onclick="switchTab('daily')" id="nav-daily" class="flex flex-col items-center justify-center gap-0.5 text-indigo-700 font-extrabold border-t-2 border-indigo-700 bg-indigo-50/40">
+          <span class="text-lg leading-none">📝</span>
+          <span class="text-[11px]">दैनिक एंट्री</span>
+        </button>
+        <button onclick="switchTab('bhojan')" id="nav-bhojan" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold border-t-2 border-transparent hover:text-slate-800">
+          <span class="text-lg leading-none">📋</span>
+          <span class="text-[11px]">भोजन पंजी</span>
+        </button>
+        <button onclick="switchTab('egg')" id="nav-egg" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold border-t-2 border-transparent hover:text-slate-800">
+          <span class="text-lg leading-none">🥚</span>
+          <span class="text-[11px]">अंडा/फल पंजी</span>
+        </button>
+        <button onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold border-t-2 border-transparent hover:text-slate-800">
+          <span class="text-lg leading-none">⚙️</span>
+          <span class="text-[11px]">सेटिंग्स / बैकअप</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    // ==================== CONSTANTS & STORAGE KEYS ====================
+    const STORAGE_KEYS = {
+      PROFILE: 'mdm_bihar_c15_profile_v3',
+      RATES: 'mdm_bihar_c15_rates_v3',
+      ENTRIES: 'mdm_bihar_c15_entries_v3',
+      OVERRIDES: 'mdm_bihar_c15_opening_overrides_v3'
+    };
+
+    const HINDI_DAYS = ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'];
+    const HINDI_MONTHS = {
+      '01': 'जनवरी', '02': 'फरवरी', '03': 'मार्च', '04': 'अप्रैल',
+      '05': 'मई', '06': 'जून', '07': 'जुलाई', '08': 'अगस्त',
+      '09': 'सितम्बर', '10': 'अक्टूबर', '11': 'नवम्बर', '12': 'दिसम्बर'
+    };
+
+    // Standard Class 1-5 Per-Student Rates
+    function getDefaultRates() {
+      return {
+        eggFruitRate: 5.00,
+        days: {
+          1: { name: 'सोमवार',   riceG: 100, dalG: 20, dalR: 2.00, masalaG: 5, masalaR: 0.75, sabjiG: 50, sabjiR: 1.84, oilG: 5, oilR: 0.90, fuelG: 10, fuelR: 1.29 },
+          2: { name: 'मंगलवार',  riceG: 100, dalG: 30, dalR: 2.00, masalaG: 5, masalaR: 0.75, sabjiG: 20, sabjiR: 1.84, oilG: 5, oilR: 0.90, fuelG: 10, fuelR: 1.29 },
+          3: { name: 'बुधवार',   riceG: 100, dalG: 40, dalR: 2.00, masalaG: 5, masalaR: 0.75, sabjiG: 10, sabjiR: 1.84, oilG: 5, oilR: 0.90, fuelG: 10, fuelR: 1.29 },
+          4: { name: 'गुरुवार',  riceG: 100, dalG: 20, dalR: 2.00, masalaG: 5, masalaR: 0.75, sabjiG: 50, sabjiR: 1.84, oilG: 5, oilR: 0.90, fuelG: 10, fuelR: 1.29 },
+          5: { name: 'शुक्रवार', riceG: 100, dalG: 40, dalR: 2.00, masalaG: 5, masalaR: 0.75, sabjiG: 10, sabjiR: 1.84, oilG: 5, oilR: 0.90, fuelG: 10, fuelR: 1.29 },
+          6: { name: 'शनिवार',   riceG: 100, dalG: 20, dalR: 2.00, masalaG: 5, masalaR: 0.75, sabjiG: 50, sabjiR: 1.84, oilG: 5, oilR: 0.90, fuelG: 10, fuelR: 1.29 },
+          0: { name: 'रविवार',   riceG: 100, dalG: 20, dalR: 2.00, masalaG: 5, masalaR: 0.75, sabjiG: 50, sabjiR: 1.84, oilG: 5, oilR: 0.90, fuelG: 10, fuelR: 1.29 }
+        }
+      };
+    }
+
+    // ==================== STATE MANAGEMENT ====================
+    let appState = {
+      profile: null,
+      rates: getDefaultRates(),
+      entries: [],
+      openingOverrides: {},
+      activeTab: 'daily'
+    };
+
+    function loadState() {
+      try {
+        const savedProfile = localStorage.getItem(STORAGE_KEYS.PROFILE);
+        const savedRates = localStorage.getItem(STORAGE_KEYS.RATES);
+        const savedEntries = localStorage.getItem(STORAGE_KEYS.ENTRIES);
+        const savedOverrides = localStorage.getItem(STORAGE_KEYS.OVERRIDES);
+
+        if (savedProfile) appState.profile = JSON.parse(savedProfile);
+        if (savedRates) appState.rates = JSON.parse(savedRates);
+        if (savedEntries) appState.entries = JSON.parse(savedEntries);
+        if (savedOverrides) appState.openingOverrides = JSON.parse(savedOverrides);
+      } catch (e) {
+        console.error('Error loading local state:', e);
+      }
+    }
+
+    function saveProfile(profile) {
+      appState.profile = profile;
+      localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(profile));
+    }
+
+    function saveRates(rates) {
+      appState.rates = rates;
+      localStorage.setItem(STORAGE_KEYS.RATES, JSON.stringify(rates));
+    }
+
+    function saveEntries(entries) {
+      entries.sort((a, b) => a.date.localeCompare(b.date));
+      appState.entries = entries;
+      localStorage.setItem(STORAGE_KEYS.ENTRIES, JSON.stringify(entries));
+    }
+
+    function saveOverrides(overrides) {
+      appState.openingOverrides = overrides;
+      localStorage.setItem(STORAGE_KEYS.OVERRIDES, JSON.stringify(overrides));
+    }
+
+    // ==================== UI HELPERS (TOAST & CONFIRM) ====================
+    let toastTimer = null;
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toastBox');
+      const text = document.getElementById('toastText');
+      text.textContent = msg;
+      box.className = `fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] px-4 py-3 rounded-xl shadow-xl text-white font-semibold text-sm flex items-center justify-between transition-all duration-300 no-print ${
+        type === 'error' ? 'bg-rose-600' : type === 'warning' ? 'bg-amber-600' : 'bg-emerald-700'
+      }`;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 3500);
+    }
+
+    function hideToast() {
+      document.getElementById('toastBox').classList.add('hidden');
+    }
+
+    function showConfirm(title, message, onConfirm) {
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      document.getElementById('confirmCancelBtn').onclick = cleanup;
+      document.getElementById('confirmOkBtn').onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    // ==================== DATE & CALCULATION ENGINE ====================
+    function parseISODate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatDDMMYYYY(dateStr) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-');
+      return `${d}-${m}-${y}`;
+    }
+
+    function getDayIndex(dateStr) {
+      return parseISODate(dateStr).getDay();
+    }
+
+    function formatSchoolWithUdise(p) {
+      if (!p) return '';
+      return p.udise ? `${p.school} (${p.udise})` : p.school;
+    }
+
+    function calculateRowMetrics(entry) {
+      const dayIdx = getDayIndex(entry.date);
+      const rate = appState.rates.days[dayIdx] || appState.rates.days[1];
+      const n = Number(entry.beneficiary) || 0;
+
+      const riceKg = (n * rate.riceG) / 1000;
+      const dalKg = (n * rate.dalG) / 1000;
+      const dalRs = n * rate.dalR;
+      const masalaKg = (n * rate.masalaG) / 1000;
+      const masalaRs = n * rate.masalaR;
+      const sabjiKg = (n * rate.sabjiG) / 1000;
+      const sabjiRs = n * rate.sabjiR;
+      const oilKg = (n * rate.oilG) / 1000;
+      const oilRs = n * rate.oilR;
+      const fuelKg = (n * rate.fuelG) / 1000;
+      const fuelRs = n * rate.fuelR;
+
+      const totalRs = dalRs + masalaRs + sabjiRs + oilRs + fuelRs;
+
+      return {
+        dayIdx,
+        dayName: HINDI_DAYS[dayIdx],
+        rate,
+        riceKg,
+        dalKg, dalRs,
+        masalaKg, masalaRs,
+        sabjiKg, sabjiRs,
+        oilKg, oilRs,
+        fuelKg, fuelRs,
+        totalRs
+      };
+    }
+
+    // Sequential month financials with automatic carry-forward
+    function getMonthFinancials(targetYM) {
+      const initialRice = Number(appState.profile?.initialRice) || 0;
+      const allSorted = [...appState.entries].sort((a, b) => a.date.localeCompare(b.date));
+
+      const ymSet = new Set([targetYM]);
+      allSorted.forEach(e => {
+        const ym = e.date.slice(0, 7);
+        if (ym <= targetYM) ymSet.add(ym);
+      });
+      Object.keys(appState.openingOverrides || {}).forEach(ym => {
+        if (ym <= targetYM) ymSet.add(ym);
+      });
+
+      const orderedMonths = Array.from(ymSet).sort();
+      let carryRice = initialRice;
+      let targetOpeningRice = initialRice;
+
+      for (const ym of orderedMonths) {
+        if (appState.openingOverrides && appState.openingOverrides[ym] !== undefined && appState.openingOverrides[ym] !== null) {
+          carryRice = Number(appState.openingOverrides[ym]);
+        }
+        if (ym === targetYM) {
+          targetOpeningRice = carryRice;
+          break;
+        }
+        const mEntries = allSorted.filter(e => e.date.startsWith(ym));
+        for (const item of mEntries) {
+          const m = calculateRowMetrics(item);
+          carryRice = carryRice + (Number(item.riceReceived) || 0) - m.riceKg;
+        }
+      }
+
+      let runningRice = targetOpeningRice;
+      const monthEntries = allSorted.filter(e => e.date.startsWith(targetYM));
+
+      let totalReceivedRice = 0;
+      let totalConsumedRice = 0;
+      let totalPresent = 0;
+      let totalBeneficiary = 0;
+      let totalExpense = 0;
+      let activeDays = 0;
+
+      let sumDalKg = 0, sumDalRs = 0;
+      let sumMasalaKg = 0, sumMasalaRs = 0;
+      let sumSabjiKg = 0, sumSabjiRs = 0;
+      let sumOilKg = 0, sumOilRs = 0;
+      let sumFuelKg = 0, sumFuelRs = 0;
+
+      const detailedRows = monthEntries.map((entry, idx) => {
+        const m = calculateRowMetrics(entry);
+        const rec = Number(entry.riceReceived) || 0;
+        runningRice = runningRice + rec - m.riceKg;
+
+        if (Number(entry.beneficiary) > 0) activeDays++;
+        totalReceivedRice += rec;
+        totalConsumedRice += m.riceKg;
+        totalPresent += Number(entry.present) || 0;
+        totalBeneficiary += Number(entry.beneficiary) || 0;
+        totalExpense += m.totalRs;
+
+        sumDalKg += m.dalKg; sumDalRs += m.dalRs;
+        sumMasalaKg += m.masalaKg; sumMasalaRs += m.masalaRs;
+        sumSabjiKg += m.sabjiKg; sumSabjiRs += m.sabjiRs;
+        sumOilKg += m.oilKg; sumOilRs += m.oilRs;
+        sumFuelKg += m.fuelKg; sumFuelRs += m.fuelRs;
+
+        return {
+          ...entry,
+          srNo: idx + 1,
+          metrics: m,
+          closingRiceAfterRow: runningRice
+        };
+      });
+
+      return {
+        yearMonth: targetYM,
+        openingRice: targetOpeningRice,
+        totalReceivedRice,
+        totalAvailableRice: targetOpeningRice + totalReceivedRice,
+        totalConsumedRice,
+        closingRice: runningRice,
+        activeDays,
+        totalPresent,
+        totalBeneficiary,
+        totalExpense,
+        sums: {
+          dalKg: sumDalKg, dalRs: sumDalRs,
+          masalaKg: sumMasalaKg, masalaRs: sumMasalaRs,
+          sabjiKg: sumSabjiKg, sabjiRs: sumSabjiRs,
+          oilKg: sumOilKg, oilRs: sumOilRs,
+          fuelKg: sumFuelKg, fuelRs: sumFuelRs
+        },
+        rows: detailedRows
+      };
+    }
+
+    // ==================== INITIALIZATION & NAVIGATION ====================
+    function initApp() {
+      loadState();
+      if (!appState.profile) {
+        document.getElementById('setupScreen').classList.remove('hidden');
+        document.getElementById('mainApp').classList.add('hidden');
+      } else {
+        document.getElementById('setupScreen').classList.add('hidden');
+        document.getElementById('mainApp').classList.remove('hidden');
+        renderProfileHeader();
+        setDefaultDateForSelectedMonth();
+        renderRatesTable();
+        refreshAllViews();
+      }
+    }
+
+    document.getElementById('setupForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const profile = {
+        district: document.getElementById('setupDistrict').value.trim(),
+        block: document.getElementById('setupBlock').value.trim(),
+        panchayat: document.getElementById('setupPanchayat').value.trim(),
+        udise: document.getElementById('setupUdise').value.trim(),
+        school: document.getElementById('setupSchool').value.trim(),
+        initialRice: parseFloat(document.getElementById('setupInitialRice').value) || 0
+      };
+      saveProfile(profile);
+      showToast('विद्यालय का विवरण सुरक्षित हो गया!');
+      initApp();
+    });
+
+    function renderProfileHeader() {
+      const p = appState.profile;
+      if (!p) return;
+      document.getElementById('headerMainTitle').textContent = `प्रधानमंत्री पोषण शक्ति निर्माण योजना, ${p.district}`;
+      document.getElementById('headerSchoolName').textContent = `वि०शि०स० का नाम : ${formatSchoolWithUdise(p)}`;
+      document.getElementById('headerSchoolMeta').textContent = `प्रखंड: ${p.block} | पंचायत: ${p.panchayat} | जिला: ${p.district}`;
+
+      document.getElementById('editDistrict').value = p.district;
+      document.getElementById('editBlock').value = p.block;
+      document.getElementById('editPanchayat').value = p.panchayat;
+      document.getElementById('editUdise').value = p.udise || '';
+      document.getElementById('editSchool').value = p.school;
+      document.getElementById('editInitialRice').value = Number(p.initialRice).toFixed(3);
+      document.getElementById('editEggRate').value = Number(appState.rates.eggFruitRate || 5).toFixed(2);
+      document.getElementById('eggRateDisplay').textContent = Number(appState.rates.eggFruitRate || 5).toFixed(2);
+    }
+
+    function getSelectedYearMonth() {
+      const y = document.getElementById('yearSelect').value;
+      const m = document.getElementById('monthSelect').value;
+      return `${y}-${m}`;
+    }
+
+    function setDefaultDateForSelectedMonth() {
+      const ym = getSelectedYearMonth();
+      const dateInput = document.getElementById('entryDate');
+      if (!dateInput.value || !dateInput.value.startsWith(ym)) {
+        const monthEntries = appState.entries.filter(e => e.date.startsWith(ym));
+        if (monthEntries.length > 0) {
+          const lastDate = monthEntries[monthEntries.length - 1].date;
+          const d = parseISODate(lastDate);
+          d.setDate(d.getDate() + 1);
+          if (d.getDay() === 0) d.setDate(d.getDate() + 1);
+          const nextIso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          dateInput.value = nextIso.startsWith(ym) ? nextIso : `${ym}-01`;
+        } else {
+          dateInput.value = `${ym}-01`;
+        }
+      }
+      onDateOrStudentChange();
+    }
+
+    function onMonthChange() {
+      closeOverrideModal();
+      resetEntryForm(false);
+      setDefaultDateForSelectedMonth();
+      refreshAllViews();
+    }
+
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+      ['daily', 'bhojan', 'egg', 'settings'].forEach(t => {
+        const section = document.getElementById(`tab-${t}`);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (t === tabName) {
+          section.classList.remove('hidden');
+          navBtn.className = 'flex flex-col items-center justify-center gap-0.5 text-indigo-700 font-extrabold border-t-2 border-indigo-700 bg-indigo-50/40';
+        } else {
+          section.classList.add('hidden');
+          navBtn.className = 'flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold border-t-2 border-transparent hover:text-slate-800';
+        }
+      });
+      refreshAllViews();
+    }
+
+    function printSpecificRegister(type) {
+      const bhojanWrap = document.getElementById('bhojanPrintWrapper');
+      const eggWrap = document.getElementById('eggPrintWrapper');
+      if (type === 'bhojan') {
+        bhojanWrap.classList.add('print-only-area');
+        eggWrap.classList.remove('print-only-area');
+      } else {
+        eggWrap.classList.add('print-only-area');
+        bhojanWrap.classList.remove('print-only-area');
+      }
+      window.print();
+    }
+
+    // ==================== MANUAL OPENING RICE OVERRIDE ====================
+    function openOverrideModal() {
+      const ym = getSelectedYearMonth();
+      const fin = getMonthFinancials(ym);
+      document.getElementById('manualOpeningInput').value = fin.openingRice.toFixed(3);
+      document.getElementById('openingOverrideBar').classList.remove('hidden');
+    }
+
+    function closeOverrideModal() {
+      document.getElementById('openingOverrideBar').classList.add('hidden');
+    }
+
+    function saveManualOpeningOverride() {
+      const ym = getSelectedYearMonth();
+      const val = parseFloat(document.getElementById('manualOpeningInput').value);
+      if (isNaN(val) || val < 0) {
+        showToast('कृपया सही चावल मात्रा दर्ज करें', 'error');
+        return;
+      }
+      const updated = { ...appState.openingOverrides, [ym]: val };
+      saveOverrides(updated);
+      closeOverrideModal();
+      refreshAllViews();
+      showToast('इस माह का पूर्व अवशेष अपडेट हो गया!');
+    }
+
+    function clearManualOpeningOverride() {
+      const ym = getSelectedYearMonth();
+      const updated = { ...appState.openingOverrides };
+      delete updated[ym];
+      saveOverrides(updated);
+      closeOverrideModal();
+      refreshAllViews();
+      showToast('ऑटो कैरी-फॉरवर्ड पुनः लागू हो गया।');
+    }
+
+    // ==================== FRIDAY EGG & FRUIT SMART LOGIC ====================
+    function onDateOrStudentChange() {
+      const dateStr = document.getElementById('entryDate').value;
+      const friBox = document.getElementById('fridayEggFruitBox');
+      const eggRate = Number(appState.rates.eggFruitRate) || 5.00;
+      document.getElementById('fridayRateBadge').textContent = `दर: ₹${eggRate.toFixed(2)} / छात्र`;
+
+      if (dateStr && getDayIndex(dateStr) === 5) {
+        friBox.classList.remove('hidden');
+        updateFridayCostPreview();
+      } else {
+        friBox.classList.add('hidden');
+      }
+      updateLivePreview();
+    }
+
+    function syncBeneficiaryFromPresent() {
+      document.getElementById('beneficiaryStudents').value = document.getElementById('presentStudents').value;
+      onBeneficiaryManualInput();
+    }
+
+    function onBeneficiaryManualInput() {
+      const eggVal = document.getElementById('eggStudentsInput').value;
+      const ben = parseInt(document.getElementById('beneficiaryStudents').value, 10);
+      if (eggVal !== '' && !isNaN(ben)) {
+        const egg = parseInt(eggVal, 10) || 0;
+        const rem = ben - egg;
+        document.getElementById('fruitStudentsInput').value = rem >= 0 ? rem : 0;
+      }
+      updateFridayCostPreview();
+      updateLivePreview();
+    }
+
+    function onEggCountInput() {
+      const eggRaw = document.getElementById('eggStudentsInput').value;
+      const ben = parseInt(document.getElementById('beneficiaryStudents').value, 10);
+      if (eggRaw === '') {
+        document.getElementById('fruitStudentsInput').value = '';
+      } else if (!isNaN(ben)) {
+        const egg = Math.max(0, parseInt(eggRaw, 10) || 0);
+        const rem = ben - egg;
+        document.getElementById('fruitStudentsInput').value = rem >= 0 ? rem : 0;
+      }
+      updateFridayCostPreview();
+    }
+
+    function onFruitCountInput() {
+      updateFridayCostPreview();
+    }
+
+    function updateFridayCostPreview() {
+      const eggRate = Number(appState.rates.eggFruitRate) || 5.00;
+      const ben = parseInt(document.getElementById('beneficiaryStudents').value, 10) || 0;
+      const eggRaw = document.getElementById('eggStudentsInput').value;
+      const fruitRaw = document.getElementById('fruitStudentsInput').value;
+
+      const eggCount = eggRaw === '' ? 0 : (parseInt(eggRaw, 10) || 0);
+      const fruitCount = fruitRaw === '' ? 0 : (parseInt(fruitRaw, 10) || 0);
+
+      document.getElementById('eggCostPreview').textContent = `अंडा मद में व्यय: ₹${(eggCount * eggRate).toFixed(2)}`;
+      document.getElementById('fruitCostPreview').textContent = `फल मद में व्यय: ₹${(fruitCount * eggRate).toFixed(2)}`;
+
+      const warn = document.getElementById('fridayMismatchWarning');
+      if ((eggRaw !== '' || fruitRaw !== '') && (eggCount + fruitCount !== ben)) {
+        warn.classList.remove('hidden');
+        warn.textContent = `⚠️ ध्यान दें: अंडा (${eggCount}) + फल (${fruitCount}) = ${eggCount + fruitCount}, जबकि कुल लाभान्वित छात्र ${ben} हैं।`;
+      } else {
+        warn.classList.add('hidden');
+      }
+    }
+
+    // ==================== DAILY FORM & LIVE AUTO-CALCULATOR ====================
+    function toggleRiceReceiptInput() {
+      const checked = document.getElementById('riceReceivedCheck').checked;
+      const box = document.getElementById('riceReceiptBox');
+      if (checked) {
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+        document.getElementById('riceReceivedKg').value = '';
+      }
+      updateLivePreview();
+    }
+
+    function updateLivePreview() {
+      const dateStr = document.getElementById('entryDate').value;
+      if (!dateStr) return;
+
+      const dayIdx = getDayIndex(dateStr);
+      document.getElementById('detectedDayBadge').textContent = `दिन: ${HINDI_DAYS[dayIdx]}`;
+      const sunWarn = document.getElementById('sundayWarning');
+      if (dayIdx === 0) sunWarn.classList.remove('hidden');
+      else sunWarn.classList.add('hidden');
+
+      const ben = Number(document.getElementById('beneficiaryStudents').value) || 0;
+      const metrics = calculateRowMetrics({ date: dateStr, beneficiary: ben });
+
+      document.getElementById('prevRice').textContent = `${metrics.riceKg.toFixed(3)} kg`;
+      document.getElementById('prevDalLabel').textContent = `दाल/चना/सोयाबीन (${metrics.rate.dalG}g @ ₹${metrics.rate.dalR})`;
+      document.getElementById('prevDal').textContent = `${metrics.dalKg.toFixed(2)} kg | ₹${metrics.dalRs.toFixed(2)}`;
+      document.getElementById('prevMasala').textContent = `${metrics.masalaKg.toFixed(3)} kg | ₹${metrics.masalaRs.toFixed(2)}`;
+      document.getElementById('prevSabjiLabel').textContent = `आलू/हरी सब्जी (${metrics.rate.sabjiG}g @ ₹${metrics.rate.sabjiR})`;
+      document.getElementById('prevSabji').textContent = `${metrics.sabjiKg.toFixed(2)} kg | ₹${metrics.sabjiRs.toFixed(2)}`;
+      document.getElementById('prevOil').textContent = `${metrics.oilKg.toFixed(3)} kg | ₹${metrics.oilRs.toFixed(2)}`;
+      document.getElementById('prevFuel').textContent = `${metrics.fuelKg.toFixed(3)} kg | ₹${metrics.fuelRs.toFixed(2)}`;
+      document.getElementById('previewTotalExpense').textContent = `कुल व्यय राशि: ₹${metrics.totalRs.toFixed(2)}`;
+    }
+
+    document.getElementById('dailyEntryForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editingEntryId').value;
+      const date = document.getElementById('entryDate').value;
+      const present = parseInt(document.getElementById('presentStudents').value, 10) || 0;
+      const beneficiary = parseInt(document.getElementById('beneficiaryStudents').value, 10) || 0;
+      const riceChecked = document.getElementById('riceReceivedCheck').checked;
+      const riceReceived = riceChecked ? (parseFloat(document.getElementById('riceReceivedKg').value) || 0) : 0;
+      const remarks = document.getElementById('entryRemarks').value.trim();
+
+      // Friday Egg & Fruit counts (saved as number if entered, null if left blank)
+      let eggStudents = null;
+      let fruitStudents = null;
+      if (getDayIndex(date) === 5) {
+        const eggRaw = document.getElementById('eggStudentsInput').value;
+        const fruitRaw = document.getElementById('fruitStudentsInput').value;
+        if (eggRaw !== '') eggStudents = Math.max(0, parseInt(eggRaw, 10) || 0);
+        if (fruitRaw !== '') fruitStudents = Math.max(0, parseInt(fruitRaw, 10) || 0);
+      }
+
+      if (!date) {
+        showToast('कृपया दिनांक चुनें', 'error');
+        return;
+      }
+
+      const duplicate = appState.entries.find(item => item.date === date && item.id !== editId);
+      if (duplicate) {
+        showToast(`${formatDDMMYYYY(date)} की एंट्री पहले से दर्ज है! नीचे सूची से एडिट करें।`, 'warning');
+        return;
+      }
+
+      let updated = [...appState.entries];
+      if (editId) {
+        updated = updated.map(item => item.id === editId ? { ...item, date, present, beneficiary, eggStudents, fruitStudents, riceReceived, remarks } : item);
+        showToast('एंट्री अपडेट हो गई!');
+      } else {
+        updated.push({
+          id: 'ent_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          date,
+          present,
+          beneficiary,
+          eggStudents,
+          fruitStudents,
+          riceReceived,
+          remarks
+        });
+        showToast('दैनिक एंट्री सुरक्षित हो गई!');
+      }
+
+      saveEntries(updated);
+
+      const enteredYM = date.slice(0, 7);
+      const [ey, em] = enteredYM.split('-');
+      document.getElementById('yearSelect').value = ey;
+      document.getElementById('monthSelect').value = em;
+
+      resetEntryForm(true);
+      refreshAllViews();
+    });
+
+    function editEntry(id) {
+      const item = appState.entries.find(e => e.id === id);
+      if (!item) return;
+
+      document.getElementById('editingEntryId').value = item.id;
+      document.getElementById('entryDate').value = item.date;
+      document.getElementById('presentStudents').value = item.present;
+      document.getElementById('beneficiaryStudents').value = item.beneficiary;
+      document.getElementById('entryRemarks').value = item.remarks || '';
+
+      document.getElementById('eggStudentsInput').value = (item.eggStudents !== null && item.eggStudents !== undefined) ? item.eggStudents : '';
+      document.getElementById('fruitStudentsInput').value = (item.fruitStudents !== null && item.fruitStudents !== undefined) ? item.fruitStudents : '';
+
+      if (Number(item.riceReceived) > 0) {
+        document.getElementById('riceReceivedCheck').checked = true;
+        document.getElementById('riceReceivedKg').value = item.riceReceived;
+        document.getElementById('riceReceiptBox').classList.remove('hidden');
+      } else {
+        document.getElementById('riceReceivedCheck').checked = false;
+        document.getElementById('riceReceivedKg').value = '';
+        document.getElementById('riceReceiptBox').classList.add('hidden');
+      }
+
+      document.getElementById('formHeadingTitle').textContent = `एंट्री संपादित करें (${formatDDMMYYYY(item.date)})`;
+      document.getElementById('saveEntryBtn').textContent = '✅ बदलाव सुरक्षित करें';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+
+      onDateOrStudentChange();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteEntry(id) {
+      const item = appState.entries.find(e => e.id === id);
+      if (!item) return;
+      showConfirm('एंट्री हटाएँ?', `क्या आप वाकई ${formatDDMMYYYY(item.date)} की एंट्री हटाना चाहते हैं?`, () => {
+        const updated = appState.entries.filter(e => e.id !== id);
+        saveEntries(updated);
+        showToast('एंट्री हटा दी गई।', 'warning');
+        refreshAllViews();
+      });
+    }
+
+    function resetEntryForm(advanceDate = true) {
+      document.getElementById('editingEntryId').value = '';
+      document.getElementById('presentStudents').value = '';
+      document.getElementById('beneficiaryStudents').value = '';
+      document.getElementById('eggStudentsInput').value = '';
+      document.getElementById('fruitStudentsInput').value = '';
+      document.getElementById('entryRemarks').value = '';
+      document.getElementById('riceReceivedCheck').checked = false;
+      document.getElementById('riceReceivedKg').value = '';
+      document.getElementById('riceReceiptBox').classList.add('hidden');
+
+      document.getElementById('formHeadingTitle').textContent = 'नयी दैनिक भोजन एंट्री (वर्ग 1–5)';
+      document.getElementById('saveEntryBtn').textContent = '💾 एंट्री सुरक्षित करें';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+
+      if (advanceDate) setDefaultDateForSelectedMonth();
+      else onDateOrStudentChange();
+    }
+
+    // ==================== RENDER ALL VIEWS ====================
+    function refreshAllViews() {
+      const ym = getSelectedYearMonth();
+      const [y, m] = ym.split('-');
+      const monthLabel = `${HINDI_MONTHS[m]} ${y}`;
+      const fin = getMonthFinancials(ym);
+
+      document.getElementById('carryForwardBadge').textContent = `पूर्व अवशेष: ${fin.openingRice.toFixed(3)} कि०ग्रा०`;
+      document.getElementById('statOpeningRice').textContent = `${fin.openingRice.toFixed(3)} kg`;
+      document.getElementById('statReceivedRice').textContent = `${fin.totalReceivedRice.toFixed(3)} kg`;
+      document.getElementById('statTotalAvailableRice').textContent = `${fin.totalAvailableRice.toFixed(3)} kg`;
+      document.getElementById('statConsumedRice').textContent = `${fin.totalConsumedRice.toFixed(3)} kg`;
+      document.getElementById('statClosingRice').textContent = `${fin.closingRice.toFixed(3)} kg`;
+
+      document.getElementById('entriesListTitle').textContent = `${monthLabel} की दर्ज प्रविष्टियाँ`;
+      document.getElementById('entriesSubStats').textContent = `संचालित दिन: ${fin.activeDays} | कुल लाभान्वित बच्चे: ${fin.totalBeneficiary} | कुल परिवर्तन व्यय: ₹${fin.totalExpense.toFixed(2)}`;
+      document.getElementById('entriesCountBadge').textContent = `${fin.rows.length} प्रविष्टि`;
+      renderDailyEntriesList(fin);
+
+      renderBhojanRegister(fin, monthLabel);
+      renderEggRegister(fin, monthLabel);
+    }
+
+    function renderDailyEntriesList(fin) {
+      const container = document.getElementById('dailyEntriesContainer');
+      if (fin.rows.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 px-4 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+            <p class="text-sm font-bold text-slate-600">इस माह में अभी कोई दैनिक एंट्री दर्ज नहीं है।</p>
+            <p class="text-xs text-slate-500 mt-1">ऊपर दिए गए फ़ॉर्म से तारीख और बच्चों की संख्या भरकर शुरुआत करें।</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = fin.rows.map(row => {
+        const isFriday = row.metrics.dayIdx === 5;
+        const hasReceipt = Number(row.riceReceived) > 0;
+        const hasEggFruit = isFriday && (row.eggStudents !== null || row.fruitStudents !== null);
+        const eggFruitTag = hasEggFruit
+          ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-xs font-bold">अंडा: ${row.eggStudents ?? 0} | फल: ${row.fruitStudents ?? 0}</span>`
+          : '';
+
+        return `
+          <div class="border ${isFriday ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200 bg-white'} rounded-xl p-3.5 transition hover:border-indigo-300">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-white text-xs font-extrabold">#${row.srNo}</span>
+                <span class="font-extrabold text-sm text-slate-900">${formatDDMMYYYY(row.date)}</span>
+                <span class="px-2 py-0.5 rounded-md text-xs font-bold ${isFriday ? 'bg-amber-200 text-amber-950' : 'bg-indigo-50 text-indigo-700'}">
+                  ${row.metrics.dayName} ${isFriday ? '🥚' : ''}
+                </span>
+                ${eggFruitTag}
+                ${hasReceipt ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-extrabold">+${Number(row.riceReceived).toFixed(3)} kg चावल प्राप्त</span>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="editEntry('${row.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">✏️ एडिट</button>
+                <button onclick="deleteEntry('${row.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">🗑️ हटाएँ</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2.5 pt-2.5 border-t border-slate-100 text-xs">
+              <div>
+                <span class="text-slate-500">उपस्थित / लाभान्वित:</span>
+                <div class="font-extrabold text-slate-900">${row.present} / ${row.beneficiary} बच्चे</div>
+              </div>
+              <div>
+                <span class="text-slate-500">खपत चावल / शेष:</span>
+                <div class="font-extrabold text-emerald-700">${row.metrics.riceKg.toFixed(3)} / ${row.closingRiceAfterRow.toFixed(3)} kg</div>
+              </div>
+              <div>
+                <span class="text-slate-500">दाल/चना/सोयाबीन | आलू/हरी सब्जी:</span>
+                <div class="font-bold text-slate-800">${row.metrics.dalKg.toFixed(2)}kg (₹${row.metrics.dalRs.toFixed(0)}) | ${row.metrics.sabjiKg.toFixed(2)}kg (₹${row.metrics.sabjiRs.toFixed(0)})</div>
+              </div>
+              <div>
+                <span class="text-slate-500">कुल व्यय राशि:</span>
+                <div class="font-extrabold text-indigo-700 text-sm">₹${row.metrics.totalRs.toFixed(2)}</div>
+              </div>
+            </div>
+            ${row.remarks ? `<div class="mt-1.5 text-[11px] text-slate-600"><strong>अभ्युक्ति:</strong> ${row.remarks}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== BHOJAN PANJI REGISTER ====================
+    function renderBhojanRegister(fin, monthLabel) {
+      const container = document.getElementById('bhojanRegisterContent');
+      const p = appState.profile || { district: '', block: '', panchayat: '', school: '', udise: '' };
+      const schoolDisplay = formatSchoolWithUdise(p);
+
+      const rowsHtml = fin.rows.map(r => {
+        const receiptNote = r.riceReceived > 0 ? `चावल प्राप्त: ${Number(r.riceReceived).toFixed(3)} kg` : '';
+        const fullRemark = [receiptNote, r.remarks].filter(Boolean).join(' | ');
+        return `
+          <tr>
+            <td>${r.srNo}</td>
+            <td class="whitespace-nowrap font-semibold">${formatDDMMYYYY(r.date)}</td>
+            <td>${r.present}</td>
+            <td class="font-bold">${r.beneficiary}</td>
+            <td>${r.metrics.riceKg.toFixed(3)}</td>
+            <td class="font-semibold">${r.closingRiceAfterRow.toFixed(3)}</td>
+            <td>${r.metrics.dalKg.toFixed(2)}</td>
+            <td>${r.metrics.dalRs.toFixed(2)}</td>
+            <td>${r.metrics.masalaKg.toFixed(3)}</td>
+            <td>${r.metrics.masalaRs.toFixed(2)}</td>
+            <td>${r.metrics.sabjiKg.toFixed(2)}</td>
+            <td>${r.metrics.sabjiRs.toFixed(2)}</td>
+            <td>${r.metrics.oilKg.toFixed(3)}</td>
+            <td>${r.metrics.oilRs.toFixed(2)}</td>
+            <td>${r.metrics.fuelKg.toFixed(3)}</td>
+            <td>${r.metrics.fuelRs.toFixed(2)}</td>
+            <td class="font-bold">${r.metrics.totalRs.toFixed(2)}</td>
+            <td class="text-left text-[10px]">${fullRemark}</td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="text-center mb-2">
+          <h2 class="text-lg font-extrabold text-black">प्रधानमंत्री पोषण शक्ति निर्माण योजना, ${p.district}</h2>
+          <div class="text-sm font-bold mt-0.5">माह : ${monthLabel} (वर्ग 1 से 5)</div>
+          <div class="text-sm font-bold mt-0.5">वि०शि०स० / विद्यालय का नाम : ${schoolDisplay}</div>
+        </div>
+
+        <div class="flex justify-between text-xs font-bold mb-1.5 px-1">
+          <span>प्रखंड का नाम : ${p.block}</span>
+          <span>पंचायत का नाम : ${p.panchayat}</span>
+          <span>जिला का नाम : ${p.district}</span>
+        </div>
+
+        <table class="dept-table">
+          <thead>
+            <tr>
+              <th colspan="3">खाद्यान्न (चावल) कि०ग्रा०</th>
+              <th colspan="2">पूर्व का अवशेष</th>
+              <th class="text-xs font-extrabold">${fin.openingRice.toFixed(3)}</th>
+              <th colspan="2">वर्तमान में प्राप्त</th>
+              <th class="text-xs font-extrabold">${fin.totalReceivedRice.toFixed(3)}</th>
+              <th colspan="2">कुल योग</th>
+              <th class="text-xs font-extrabold">${fin.totalAvailableRice.toFixed(3)}</th>
+              <th colspan="2">माह में व्यय</th>
+              <th class="text-xs font-extrabold">${fin.totalConsumedRice.toFixed(3)}</th>
+              <th colspan="2">अवशेष</th>
+              <th class="text-xs font-extrabold">${fin.closingRice.toFixed(3)}</th>
+            </tr>
+            <tr class="h-7">
+              <th colspan="3">परिवर्तन मूल्य (राशि)</th>
+              <th colspan="2">पूर्व का अवशेष</th>
+              <td></td>
+              <th colspan="2">वर्तमान में प्राप्त</th>
+              <td></td>
+              <th colspan="2">कुल योग</th>
+              <td></td>
+              <th colspan="2">कुल व्यय</th>
+              <td></td>
+              <th colspan="2">अवशेष</th>
+              <td></td>
+            </tr>
+            <tr>
+              <th rowspan="3">क्र०सं०</th>
+              <th rowspan="3">दिनांक</th>
+              <th rowspan="3">उपस्थित बच्चों की संख्या</th>
+              <th rowspan="3">लाभान्वित छात्रों की संख्या</th>
+              <th rowspan="3">खपत चावल (कि०ग्रा०)</th>
+              <th rowspan="3">अवशेष चावल (कि०ग्रा०)</th>
+              <th colspan="10">परिवर्तन व्यय</th>
+              <th rowspan="3">कुल व्यय (₹)</th>
+              <th rowspan="3">अभ्युक्ति</th>
+            </tr>
+            <tr>
+              <th colspan="2">दाल/चना/सोयाबीन</th>
+              <th colspan="2">मसाला/नमक</th>
+              <th colspan="2">आलू/हरी सब्जी</th>
+              <th colspan="2">तेल</th>
+              <th colspan="2">जलावन/LPG Gas</th>
+            </tr>
+            <tr>
+              <th>मात्रा</th>
+              <th>राशि</th>
+              <th>मात्रा</th>
+              <th>राशि</th>
+              <th>मात्रा</th>
+              <th>राशि</th>
+              <th>मात्रा</th>
+              <th>राशि</th>
+              <th>मात्रा</th>
+              <th>राशि</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml || '<tr><td colspan="18" class="py-6 text-slate-500">इस माह में कोई प्रविष्टि उपलब्ध नहीं है।</td></tr>'}
+          </tbody>
+          <tfoot>
+            <tr class="font-extrabold bg-slate-100">
+              <td colspan="2">कुल योग</td>
+              <td>${fin.totalPresent}</td>
+              <td>${fin.totalBeneficiary}</td>
+              <td>${fin.totalConsumedRice.toFixed(3)}</td>
+              <td>${fin.closingRice.toFixed(3)}</td>
+              <td>${fin.sums.dalKg.toFixed(2)}</td>
+              <td>${fin.sums.dalRs.toFixed(2)}</td>
+              <td>${fin.sums.masalaKg.toFixed(3)}</td>
+              <td>${fin.sums.masalaRs.toFixed(2)}</td>
+              <td>${fin.sums.sabjiKg.toFixed(2)}</td>
+              <td>${fin.sums.sabjiRs.toFixed(2)}</td>
+              <td>${fin.sums.oilKg.toFixed(3)}</td>
+              <td>${fin.sums.oilRs.toFixed(2)}</td>
+              <td>${fin.sums.fuelKg.toFixed(3)}</td>
+              <td>${fin.sums.fuelRs.toFixed(2)}</td>
+              <td>${fin.totalExpense.toFixed(2)}</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div class="flex justify-end text-xs font-bold mt-12 pr-4">
+          <span>प्रधान शिक्षक/ प्रधानाध्यापक का हस्ताक्षर एवं मुहर</span>
+        </div>
+      `;
+    }
+
+    // ==================== ANDA / PHAL PANJI REGISTER (UPDATED WITH EGG & FRUIT COUNTS) ====================
+    function renderEggRegister(fin, monthLabel) {
+      const container = document.getElementById('eggRegisterContent');
+      const p = appState.profile || { district: '', block: '', panchayat: '', school: '', udise: '' };
+      const schoolDisplay = formatSchoolWithUdise(p);
+      const fridays = fin.rows.filter(r => r.metrics.dayIdx === 5);
+      const eggRate = Number(appState.rates.eggFruitRate) || 5.00;
+
+      let totalBen = 0;
+      let totalEggKids = 0;
+      let totalFruitKids = 0;
+      let hasAnyEggCount = false;
+      let hasAnyFruitCount = false;
+      let totalEggAmt = 0;
+      let totalFruitAmt = 0;
+      let totalAmt = 0;
+
+      const friRowsHtml = fridays.map((f, i) => {
+        const ben = Number(f.beneficiary) || 0;
+        const hasEgg = f.eggStudents !== null && f.eggStudents !== undefined && f.eggStudents !== '';
+        const hasFruit = f.fruitStudents !== null && f.fruitStudents !== undefined && f.fruitStudents !== '';
+
+        const eggKids = hasEgg ? Number(f.eggStudents) : 0;
+        const fruitKids = hasFruit ? Number(f.fruitStudents) : 0;
+
+        const eggAmt = hasEgg ? (eggKids * eggRate) : 0;
+        const fruitAmt = hasFruit ? (fruitKids * eggRate) : 0;
+        const rowTotalAmt = (hasEgg || hasFruit) ? (eggAmt + fruitAmt) : (ben * eggRate);
+
+        totalBen += ben;
+        if (hasEgg) { hasAnyEggCount = true; totalEggKids += eggKids; totalEggAmt += eggAmt; }
+        if (hasFruit) { hasAnyFruitCount = true; totalFruitKids += fruitKids; totalFruitAmt += fruitAmt; }
+        totalAmt += rowTotalAmt;
+
+        return `
+          <tr class="h-9">
+            <td>${i + 1}</td>
+            <td class="font-semibold whitespace-nowrap">${formatDDMMYYYY(f.date)}</td>
+            <td class="font-semibold">${hasEgg ? eggKids : ''}</td>
+            <td class="font-semibold">${hasFruit ? fruitKids : ''}</td>
+            <td class="font-bold">${ben}</td>
+            <td>${hasEgg ? eggAmt.toFixed(2) : ''}</td>
+            <td>${hasFruit ? fruitAmt.toFixed(2) : ''}</td>
+            <td class="font-bold">${rowTotalAmt.toFixed(2)}</td>
+            <td>₹${eggRate.toFixed(2)}</td>
+            <td class="text-left text-[10px]">${f.remarks || ''}</td>
+          </tr>
+        `;
+      }).join('');
+
+      let emptyRowsHtml = '';
+      for (let k = fridays.length; k < 5; k++) {
+        emptyRowsHtml += `
+          <tr class="h-9">
+            <td>${k + 1}</td>
+            <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+          </tr>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="text-center mb-2">
+          <h2 class="text-lg font-extrabold text-black">बिहार राज्य मध्याह्न भोजन योजना समिति, बिहार, पटना</h2>
+          <div class="text-base font-bold mt-0.5">अंडा/मौसमी फल से संबंधित पोषाहार पंजी</div>
+          <div class="text-sm font-bold mt-0.5">माह : ${monthLabel}</div>
+        </div>
+
+        <div class="grid grid-cols-2 text-xs font-bold mb-2 px-1 gap-y-1">
+          <div>विद्यालय का नाम : ${schoolDisplay}</div>
+          <div class="text-right">पंचायत का नाम : ${p.panchayat}</div>
+          <div>प्रखंड का नाम : ${p.block}</div>
+          <div class="text-right">जिला का नाम : ${p.district}</div>
+        </div>
+
+        <table class="dept-table">
+          <thead>
+            <tr>
+              <th colspan="2">मद</th>
+              <th rowspan="2">पूर्व माह का अवशेष</th>
+              <th rowspan="2">माह में प्राप्त राशि</th>
+              <th rowspan="2">कुल</th>
+              <th rowspan="2">व्यय</th>
+              <th rowspan="2">अवशेष</th>
+              <th colspan="3" rowspan="2">अंडा/मौसमी फल का दर : ₹${eggRate.toFixed(2)} प्रति छात्र</th>
+            </tr>
+            <tr>
+              <th colspan="2">अंडा/मौसमी फल</th>
+            </tr>
+            <tr>
+              <th class="w-12">क्र० सं०</th>
+              <th class="w-28">तिथि</th>
+              <th>अंडा खाने वाले बच्चों की संख्या</th>
+              <th>फल खाने वाले बच्चों की संख्या</th>
+              <th>कुल लाभान्वित बच्चों की संख्या</th>
+              <th>अंडा मद में व्यय की गई कुल राशि</th>
+              <th>फल मद में व्यय की गई कुल राशि</th>
+              <th>कुल व्यय की गई राशि</th>
+              <th>अंडा/मौसमी फल का दर</th>
+              <th>अभ्युक्ति</th>
+            </tr>
+            <tr class="bg-slate-100 text-[10px]">
+              <th>01</th><th>02</th><th>03</th><th>04</th><th>05</th><th>06</th><th>07</th><th>08</th><th>09</th><th>10</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${friRowsHtml}
+            ${emptyRowsHtml}
+          </tbody>
+          <tfoot>
+            <tr class="font-extrabold bg-slate-100 h-9">
+              <td colspan="2">कुल योग</td>
+              <td>${hasAnyEggCount ? totalEggKids : ''}</td>
+              <td>${hasAnyFruitCount ? totalFruitKids : ''}</td>
+              <td>${totalBen > 0 ? totalBen : ''}</td>
+              <td>${hasAnyEggCount ? totalEggAmt.toFixed(2) : ''}</td>
+              <td>${hasAnyFruitCount ? totalFruitAmt.toFixed(2) : ''}</td>
+              <td>${totalAmt > 0 ? totalAmt.toFixed(2) : ''}</td>
+              <td></td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div class="flex justify-end text-xs font-bold mt-12 pr-4">
+          <span>प्रधान शिक्षक/ प्रधानाध्यापक का हस्ताक्षर एवं मुहर</span>
+        </div>
+      `;
+    }
+
+    // ==================== CSV / EXCEL EXPORT ====================
+    function triggerCsvDownload(csvRows, filename) {
+      const csvContent = '\uFEFF' + csvRows.map(row =>
+        row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')
+      ).join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Excel (CSV) फ़ाइल डाउनलोड हो गई!');
+    }
+
+    function exportBhojanCSV() {
+      const ym = getSelectedYearMonth();
+      const [y, m] = ym.split('-');
+      const monthLabel = `${HINDI_MONTHS[m]}_${y}`;
+      const fin = getMonthFinancials(ym);
+      const p = appState.profile;
+      const schoolDisplay = formatSchoolWithUdise(p);
+
+      const csvRows = [
+        [`प्रधानमंत्री पोषण शक्ति निर्माण योजना, ${p.district}`],
+        [`माह: ${HINDI_MONTHS[m]} ${y}`, `वि०शि०स० / विद्यालय का नाम: ${schoolDisplay}`, `प्रखंड: ${p.block}`, `पंचायत: ${p.panchayat}`, `जिला: ${p.district}`],
+        [
+          'खाद्यान्न (चावल) कि०ग्रा०',
+          `पूर्व का अवशेष: ${fin.openingRice.toFixed(3)}`,
+          `वर्तमान में प्राप्त: ${fin.totalReceivedRice.toFixed(3)}`,
+          `कुल योग: ${fin.totalAvailableRice.toFixed(3)}`,
+          `माह में व्यय: ${fin.totalConsumedRice.toFixed(3)}`,
+          `अवशेष: ${fin.closingRice.toFixed(3)}`
+        ],
+        ['परिवर्तन मूल्य (राशि)', 'पूर्व का अवशेष: ', 'वर्तमान में प्राप्त: ', 'कुल योग: ', 'कुल व्यय: ', 'अवशेष: '],
+        [],
+        [
+          'क्र०सं०', 'दिनांक', 'दिन', 'उपस्थित बच्चों की संख्या', 'लाभान्वित छात्रों की संख्या',
+          'खपत चावल (कि०ग्रा०)', 'अवशेष चावल (कि०ग्रा०)',
+          'दाल/चना/सोयाबीन मात्रा', 'दाल/चना/सोयाबीन राशि',
+          'मसाला/नमक मात्रा', 'मसाला/नमक राशि',
+          'आलू/हरी सब्जी मात्रा', 'आलू/हरी सब्जी राशि',
+          'तेल मात्रा', 'तेल राशि',
+          'जलावन/LPG Gas मात्रा', 'जलावन/LPG Gas राशि',
+          'कुल व्यय (₹)', 'अभ्युक्ति'
+        ]
+      ];
+
+      fin.rows.forEach(r => {
+        const receiptNote = r.riceReceived > 0 ? `चावल प्राप्त: ${Number(r.riceReceived).toFixed(3)} kg` : '';
+        const fullRemark = [receiptNote, r.remarks].filter(Boolean).join(' | ');
+        csvRows.push([
+          r.srNo, formatDDMMYYYY(r.date), r.metrics.dayName, r.present, r.beneficiary,
+          r.metrics.riceKg.toFixed(3), r.closingRiceAfterRow.toFixed(3),
+          r.metrics.dalKg.toFixed(2), r.metrics.dalRs.toFixed(2),
+          r.metrics.masalaKg.toFixed(3), r.metrics.masalaRs.toFixed(2),
+          r.metrics.sabjiKg.toFixed(2), r.metrics.sabjiRs.toFixed(2),
+          r.metrics.oilKg.toFixed(3), r.metrics.oilRs.toFixed(2),
+          r.metrics.fuelKg.toFixed(3), r.metrics.fuelRs.toFixed(2),
+          r.metrics.totalRs.toFixed(2), fullRemark
+        ]);
+      });
+
+      triggerCsvDownload(csvRows, `MDM_Bhojan_Panji_${p.district}_${monthLabel}.csv`);
+    }
+
+    function exportEggCSV() {
+      const ym = getSelectedYearMonth();
+      const [y, m] = ym.split('-');
+      const monthLabel = `${HINDI_MONTHS[m]}_${y}`;
+      const fin = getMonthFinancials(ym);
+      const p = appState.profile;
+      const schoolDisplay = formatSchoolWithUdise(p);
+      const eggRate = Number(appState.rates.eggFruitRate) || 5.00;
+      const fridays = fin.rows.filter(r => r.metrics.dayIdx === 5);
+
+      const csvRows = [
+        ['बिहार राज्य मध्याह्न भोजन योजना समिति, बिहार, पटना'],
+        ['अंडा/मौसमी फल से संबंधित पोषाहार पंजी', `माह: ${HINDI_MONTHS[m]} ${y}`],
+        [`विद्यालय का नाम: ${schoolDisplay}`, `प्रखंड: ${p.block}`, `पंचायत: ${p.panchayat}`, `जिला: ${p.district}`],
+        [],
+        [
+          'क्र० सं०', 'तिथि', 'अंडा खाने वाले बच्चों की संख्या', 'फल खाने वाले बच्चों की संख्या',
+          'कुल लाभान्वित बच्चों की संख्या', 'अंडा मद में व्यय की गई कुल राशि', 'फल मद में व्यय की गई कुल राशि',
+          'कुल व्यय की गई राशि', 'अंडा/मौसमी फल का दर', 'अभ्युक्ति'
+        ]
+      ];
+
+      fridays.forEach((f, idx) => {
+        const ben = Number(f.beneficiary) || 0;
+        const hasEgg = f.eggStudents !== null && f.eggStudents !== undefined && f.eggStudents !== '';
+        const hasFruit = f.fruitStudents !== null && f.fruitStudents !== undefined && f.fruitStudents !== '';
+        const eggKids = hasEgg ? Number(f.eggStudents) : '';
+        const fruitKids = hasFruit ? Number(f.fruitStudents) : '';
+        const eggAmt = hasEgg ? (Number(f.eggStudents) * eggRate).toFixed(2) : '';
+        const fruitAmt = hasFruit ? (Number(f.fruitStudents) * eggRate).toFixed(2) : '';
+        const totAmt = (hasEgg || hasFruit)
+          ? (((hasEgg ? Number(f.eggStudents) : 0) + (hasFruit ? Number(f.fruitStudents) : 0)) * eggRate).toFixed(2)
+          : (ben * eggRate).toFixed(2);
+
+        csvRows.push([
+          idx + 1, formatDDMMYYYY(f.date), eggKids, fruitKids,
+          ben, eggAmt, fruitAmt, totAmt, eggRate.toFixed(2), f.remarks || ''
+        ]);
+      });
+
+      triggerCsvDownload(csvRows, `MDM_Anda_Phal_Panji_${p.district}_${monthLabel}.csv`);
+    }
+
+    // ==================== SETTINGS, JSON BACKUP & RESTORE ====================
+    document.getElementById('editProfileForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const updatedProfile = {
+        district: document.getElementById('editDistrict').value.trim(),
+        block: document.getElementById('editBlock').value.trim(),
+        panchayat: document.getElementById('editPanchayat').value.trim(),
+        udise: document.getElementById('editUdise').value.trim(),
+        school: document.getElementById('editSchool').value.trim(),
+        initialRice: parseFloat(document.getElementById('editInitialRice').value) || 0
+      };
+      const updatedRates = {
+        ...appState.rates,
+        eggFruitRate: parseFloat(document.getElementById('editEggRate').value) || 5.00
+      };
+      saveProfile(updatedProfile);
+      saveRates(updatedRates);
+      renderProfileHeader();
+      onDateOrStudentChange();
+      refreshAllViews();
+      showToast('विद्यालय विवरण और दर सुरक्षित हो गई!');
+    });
+
+    function renderRatesTable() {
+      const tbody = document.getElementById('ratesTableBody');
+      const dayOrder = [1, 2, 3, 4, 5, 6];
+      tbody.innerHTML = dayOrder.map(d => {
+        const r = appState.rates.days[d];
+        return `
+          <tr>
+            <td class="border border-slate-200 p-1.5 font-bold bg-slate-50">${r.name}</td>
+            <td class="border border-slate-200 p-1"><input type="number" step="1" data-day="${d}" data-field="riceG" value="${r.riceG}" class="w-14 text-center border rounded p-1" /></td>
+            <td class="border border-slate-200 p-1"><input type="number" step="1" data-day="${d}" data-field="dalG" value="${r.dalG}" class="w-14 text-center border rounded p-1" /></td>
+            <td class="border border-slate-200 p-1"><input type="number" step="0.01" data-day="${d}" data-field="dalR" value="${r.dalR}" class="w-14 text-center border rounded p-1" /></td>
+            <td class="border border-slate-200 p-1"><input type="number" step="1" data-day="${d}" data-field="masalaG" value="${r.masalaG}" class="w-14 text-center border rounded p-1" /></td>
+            <td class="border border-slate-200 p-1"><input type="number" step="0.01" data-day="${d}" data-field="masalaR" value="${r.masalaR}" class="w-14 text-center border rounded p-1" /></td>
+            <td class="border border-slate-200 p-1"><input type="number" step="1" data-day="${d}" data-field="sabjiG" value="${r.sabjiG}" class="w-14 text-center border rounded p-1" /></td>
+            <td class="border border-slate-200 p-1"><input type="number" step="0.01" data-day="${d}" data-field="sabjiR" value="${r.sabjiR}" class="w-14 text-center border rounded p-1" /></td>
+            <td class="border border-slate-200 p-1"><input type="number" step="1" data-day="${d}" data-field="oilG" value="${r.oilG}" class="w-14 text-center border rounded p-1" /></td>
+            <td class="border border-slate-200 p-1"><input type="number" step="0.01" data-day="${d}" data-field="oilR" value="${r.oilR}" class="w-14 text-center border rounded p-1" /></td>
+            <td class="border border-slate-200 p-1"><input type="number" step="1" data-day="${d}" data-field="fuelG" value="${r.fuelG}" class="w-14 text-center border rounded p-1" /></td>
+            <td class="border border-slate-200 p-1"><input type="number" step="0.01" data-day="${d}" data-field="fuelR" value="${r.fuelR}" class="w-14 text-center border rounded p-1" /></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function saveRatesTable() {
+      const inputs = document.querySelectorAll('#ratesTableBody input');
+      const newRates = JSON.parse(JSON.stringify(appState.rates));
+      inputs.forEach(inp => {
+        const d = inp.dataset.day;
+        const field = inp.dataset.field;
+        newRates.days[d][field] = parseFloat(inp.value) || 0;
+      });
+      saveRates(newRates);
+      updateLivePreview();
+      refreshAllViews();
+      showToast('नयी दर तालिका सुरक्षित हो गई!');
+    }
+
+    function resetDefaultRates() {
+      showConfirm('डिफ़ॉल्ट दरें वापस लाएँ?', 'क्या आप सभी दिनों की मात्रा और दर को प्रारंभिक मानक दरों पर रीसेट करना चाहते हैं?', () => {
+        saveRates(getDefaultRates());
+        renderRatesTable();
+        renderProfileHeader();
+        onDateOrStudentChange();
+        refreshAllViews();
+        showToast('डिफ़ॉल्ट दरें लागू कर दी गईं।');
+      });
+    }
+
+    function downloadJsonBackup() {
+      const backupPayload = {
+        app: 'PM_POSHAN_MDM_CLASS_1_5',
+        exportedAt: new Date().toISOString(),
+        profile: appState.profile,
+        rates: appState.rates,
+        entries: appState.entries,
+        openingOverrides: appState.openingOverrides
+      };
+      const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      const udiseTag = appState.profile?.udise || 'school';
+      link.download = `MDM_Backup_${udiseTag}_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('JSON बैकअप फ़ाइल डाउनलोड हो गई!');
+    }
+
+    function handleJsonRestore(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.profile || !Array.isArray(parsed.entries)) {
+            showToast('अमान्य बैकअप फ़ाइल!', 'error');
+            return;
+          }
+          saveProfile(parsed.profile);
+          if (parsed.rates) saveRates(parsed.rates);
+          saveEntries(parsed.entries);
+          if (parsed.openingOverrides) saveOverrides(parsed.openingOverrides);
+          showToast('बैकअप से पूरा डेटा सफलतापूर्वक रिस्टोर हो गया!');
+          initApp();
+        } catch (err) {
+          showToast('फ़ाइल पढ़ने में त्रुटि हुई।', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // ==================== SAMPLE DATA LOADER (DEC 2026) ====================
+    function loadSampleDec2026(fromSetupScreen) {
+      const profile = appState.profile || {
+        district: 'मधेपुरा',
+        block: 'गम्हरिया',
+        panchayat: 'बभनी',
+        udise: '10110600119',
+        school: 'नव०प्रा०वि० चुनहा बभनी',
+        initialRice: 555.000
+      };
+      if (fromSetupScreen) {
+        profile.initialRice = 555.000;
+        saveProfile(profile);
+      }
+
+      const sampleDecEntries = [
+        { id: 's_01', date: '2026-12-01', present: 65, beneficiary: 65, eggStudents: null, fruitStudents: null, riceReceived: 0, remarks: '' },
+        { id: 's_02', date: '2026-12-02', present: 66, beneficiary: 66, eggStudents: null, fruitStudents: null, riceReceived: 0, remarks: '' },
+        { id: 's_03', date: '2026-12-03', present: 64, beneficiary: 64, eggStudents: null, fruitStudents: null, riceReceived: 0, remarks: '' },
+        { id: 's_04', date: '2026-12-04', present: 72, beneficiary: 72, eggStudents: 58, fruitStudents: 14, riceReceived: 0, remarks: '' },
+        { id: 's_05', date: '2026-12-05', present: 59, beneficiary: 59, eggStudents: null, fruitStudents: null, riceReceived: 0, remarks: '' },
+        { id: 's_07', date: '2026-12-07', present: 64, beneficiary: 64, eggStudents: null, fruitStudents: null, riceReceived: 0, remarks: '' },
+        { id: 's_08', date: '2026-12-08', present: 66, beneficiary: 66, eggStudents: null, fruitStudents: null, riceReceived: 0, remarks: '' },
+        { id: 's_09', date: '2026-12-09', present: 61, beneficiary: 61, eggStudents: null, fruitStudents: null, riceReceived: 0, remarks: '' },
+        { id: 's_10', date: '2026-12-10', present: 62, beneficiary: 62, eggStudents: null, fruitStudents: null, riceReceived: 0, remarks: '' },
+        { id: 's_11', date: '2026-12-11', present: 71, beneficiary: 71, eggStudents: 56, fruitStudents: 15, riceReceived: 0, remarks: '' },
+        { id: 's_12', date: '2026-12-12', present: 61, beneficiary: 61, eggStudents: null, fruitStudents: null, riceReceived: 0, remarks: '' }
+      ];
+
+      const nonDec = appState.entries.filter(e => !e.date.startsWith('2026-12'));
+      saveEntries([...nonDec, ...sampleDecEntries]);
+
+      document.getElementById('yearSelect').value = '2026';
+      document.getElementById('monthSelect').value = '12';
+      showToast('दिसम्बर 2026 का नमूना डेटा भर दिया गया!');
+      initApp();
+    }
+
+    function confirmClearAllData() {
+      showConfirm('पूरा डेटा रीसेट करें?', 'इससे विद्यालय प्रोफ़ाइल और सभी महीनों की दर्ज प्रविष्टियाँ हट जाएँगी और ऐप फिर से नए सिरे से शुरू होगा।', () => {
+        localStorage.removeItem(STORAGE_KEYS.PROFILE);
+        localStorage.removeItem(STORAGE_KEYS.RATES);
+        localStorage.removeItem(STORAGE_KEYS.ENTRIES);
+        localStorage.removeItem(STORAGE_KEYS.OVERRIDES);
+        appState.profile = null;
+        appState.rates = getDefaultRates();
+        appState.entries = [];
+        appState.openingOverrides = {};
+        showToast('सभी डेटा साफ़ कर दिया गया।', 'warning');
+        initApp();
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

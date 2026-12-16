@@ -1,15 +1,176 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>शिक्षक सुविधा</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123d36">
+<meta name="description" content="शिक्षकों के लिए उपयोगी डिजिटल टूल्स और सुविधाएँ।">
+<title>शिक्षक सुविधा | Teacher Utility Portal</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+ font-family:"Noto Sans Devanagari","Mangal",Arial,sans-serif;
+ background:#f4f7f6;color:#20332e;
+ line-height:1.6
+}
+header{
+ background:#123d36;color:white;
+ padding:17px 6%;
+ display:flex;align-items:center;
+ justify-content:space-between;
+ gap:12px
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+ width:45px;height:45px;border-radius:13px;
+ background:#ffffff20;display:grid;
+ place-items:center;font-size:25px
+}
+.brand h1{font-size:21px}
+.brand p{font-size:11px;color:#c7ded7}
+nav{font-size:13px;color:#dcece6}
+.hero{
+ background:linear-gradient(130deg,#123d36,#21745d);
+ color:white;padding:55px 7% 65px;
+ text-align:center
+}
+.hero .tag{
+ display:inline-block;padding:5px 14px;
+ border:1px solid #ffffff55;border-radius:30px;
+ font-size:12px;margin-bottom:17px
+}
+.hero h2{font-size:clamp(27px,5vw,40px);line-height:1.4}
+.hero p{
+ color:#d7e9e2;font-size:15px;
+ max-width:600px;margin:14px auto 0
+}
+.container{max-width:1050px;margin:auto;padding:35px 20px}
+.section-title{text-align:center;margin-bottom:25px}
+.section-title h2{font-size:24px;color:#183f36}
+.section-title p{font-size:13px;color:#73837d;margin-top:5px}
+.tools{
+ display:grid;grid-template-columns:repeat(2,1fr);gap:20px
+}
+.card{
+ background:white;border:1px solid #e4ece8;
+ border-radius:17px;padding:24px;
+ box-shadow:0 5px 20px #153b3010;
+ transition:.2s
+}
+.card:hover{transform:translateY(-3px);box-shadow:0 9px 25px #153b3020}
+.tool-icon{
+ width:52px;height:52px;border-radius:14px;
+ display:grid;place-items:center;font-size:27px;
+ margin-bottom:15px
+}
+.green{background:#e4f5eb}
+.blue{background:#e8efff}
+.card h3{font-size:19px;margin-bottom:7px}
+.card p{font-size:13px;color:#74827c;min-height:43px}
+.status{
+ display:inline-block;font-size:11px;
+ background:#fff4df;color:#946314;
+ padding:4px 10px;border-radius:20px;margin:14px 0
+}
+.card button{
+ display:block;width:100%;padding:11px;
+ border:0;border-radius:9px;
+ background:#176b50;color:white;
+ font-size:14px;font-weight:bold;cursor:pointer
+}
+.card button:disabled{background:#e9eeeb;color:#75827c;cursor:default}
+.info{
+ margin-top:27px;padding:20px;
+ background:#eaf3ef;border-radius:14px;
+ text-align:center;font-size:13px;color:#365b4e
+}
+footer{
+ background:#123d36;color:#d3e3dc;
+ text-align:center;padding:24px 15px;
+ font-size:12px;margin-top:25px
+}
+footer strong{color:white}
+@media(max-width:600px){
+ header{padding:14px 5%}
+ .brand h1{font-size:19px}
+ nav{display:none}
+ .hero{padding:42px 6% 48px}
+ .container{padding:28px 15px}
+ .tools{grid-template-columns:1fr;gap:14px}
+ .card{padding:20px}
+}
+</style>
 </head>
+
 <body>
-    <h1>शिक्षक सुविधा</h1>
-    <p>शिक्षकों के लिए उपयोगी डिजिटल टूल्स</p>
-    <h2>हमारे टूल्स</h2>
-    <p>MDM डेली एवं मंथली रिपोर्ट</p>
-    <p>Declaration of Assets & Liabilities</p>
+
+<header>
+ <div class="brand">
+  <div class="logo">📚</div>
+  <div>
+   <h1>शिक्षक सुविधा</h1>
+   <p>TEACHER UTILITY PORTAL</p>
+  </div>
+ </div>
+ <nav>शिक्षकों के लिए एक उपयोगी पहल</nav>
+</header>
+
+<section class="hero">
+ <div class="tag">शिक्षा • तकनीक • सुविधा</div>
+ <h2>आपका काम, अब होगा आसान!</h2>
+ <p>
+ शिक्षकों एवं प्रधान शिक्षकों के रोजमर्रा के
+ शैक्षणिक और कार्यालयी कार्यों के लिए
+ एक सरल डिजिटल प्लेटफॉर्म।
+ </p>
+</section>
+
+<main class="container">
+
+ <div class="section-title">
+  <h2>हमारे डिजिटल टूल्स</h2>
+  <p>अपनी आवश्यकता के अनुसार टूल चुनें</p>
+ </div>
+
+ <div class="tools">
+
+  <div class="card">
+   <div class="tool-icon green">🍽️</div>
+   <h3>MDM रिपोर्ट जनरेटर</h3>
+   <p>
+    मध्याह्न भोजन की दैनिक एवं मासिक रिपोर्ट
+    आसानी से तैयार करें।
+   </p>
+   <span class="status">पहला टूल • जल्द उपलब्ध</span>
+   <button disabled>जल्द आ रहा है</button>
+  </div>
+
+  <div class="card">
+   <div class="tool-icon blue">📋</div>
+   <h3>वार्षिक संपत्ति विवरण</h3>
+   <p>
+    बिहार सरकार के कर्मचारियों के लिए
+    निर्धारित प्रारूप में संपत्ति विवरण।
+   </p>
+   <span class="status">निर्माणाधीन</span>
+   <button disabled>जल्द आ रहा है</button>
+  </div>
+
+ </div>
+
+ <div class="info">
+  💡 हमारा उद्देश्य तकनीक के माध्यम से
+  शिक्षकों के काम को सरल और सुविधाजनक बनाना है।
+ </div>
+
+</main>
+
+<footer>
+ <strong>शिक्षक सुविधा</strong>
+ <p>एक शिक्षक की पहल • शिक्षकों की सुविधा के लिए</p>
+ <p style="margin-top:8px">© 2026 शिक्षक सुविधा</p>
+</footer>
+
 </body>
 </html>

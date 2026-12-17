@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Declaration of Assets and Liabilities - 2026</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #eff6ff;
+    --border-ui: #cbd5e1;
+    --text-ui: #1e293b;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Times New Roman", Times, serif;
+    background-color: #e2e8f0;
+    color: #000;
+  }
+
+  /* Control Panel UI (Screen Only) */
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #0f172a;
+    color: #fff;
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  .top-bar h1 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  .top-bar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 6px;
+    padding: 8px 13px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: system-ui, -apple-system, sans-serif;
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-save {
+    background: #0284c7;
+    color: #fff;
+  }
+  .btn-save:hover {
+    background: #0369a1;
+  }
+
+  .btn-export {
+    background: #7c3aed;
+    color: #fff;
+  }
+  .btn-export:hover {
+    background: #6d28d9;
+  }
+
+  .btn-print {
+    background: #16a34a;
+    color: #fff;
+  }
+  .btn-print:hover {
+    background: #15803d;
+  }
+
+  .btn-reset {
+    background: #dc2626;
+    color: #fff;
+  }
+  .btn-reset:hover {
+    background: #b91c1c;
+  }
+
+  .btn-toggle {
+    background: #2563eb;
+    color: #fff;
+  }
+  .btn-toggle:hover {
+    background: #1d4ed8;
+  }
+
+  .save-badge {
+    font-size: 0.8rem;
+    color: #86efac;
+    background: rgba(22, 163, 74, 0.2);
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(134, 239, 172, 0.4);
+  }
+
+  /* Form Input Drawer / Panel (Screen Only) */
+  .editor-container {
+    max-width: 1020px;
+    width: 95%;
+    margin: 20px auto;
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px 24px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  .editor-container.hidden {
+    display: none;
+  }
+
+  .editor-note {
+    background: #eff6ff;
+    border-left: 4px solid #2563eb;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    color: #1e3a8a;
+    margin-bottom: 18px;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .section-card {
+    border: 1px solid var(--border-ui);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 18px;
+    background: #f8fafc;
+  }
+
+  .section-card h2 {
+    margin: 0 0 12px 0;
+    font-size: 1rem;
+    color: #0f172a;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 6px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .field-group label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #334155;
+  }
+
+  .field-group input,
+  .field-group select,
+  .field-group textarea {
+    padding: 7px 10px;
+    border: 1px solid #94a3b8;
+    border-radius: 5px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    background: #fff;
+  }
+
+  .field-group input:focus,
+  .field-group select:focus,
+  .field-group textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+  }
+
+  .table-editor {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    background: #fff;
+    font-size: 0.84rem;
+  }
+
+  .table-editor th,
+  .table-editor td {
+    border: 1px solid #cbd5e1;
+    padding: 6px;
+    vertical-align: top;
+  }
+
+  .table-editor th {
+    background: #e2e8f0;
+    color: #0f172a;
+    text-align: left;
+  }
+
+  .table-editor textarea,
+  .table-editor input {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 5px 6px;
+    font-size: 0.83rem;
+    font-family: inherit;
+    resize: vertical;
+  }
+
+  /* Preview Wrapper */
+  .preview-label {
+    text-align: center;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #334155;
+    margin: 12px 0 6px;
+  }
+
+  .pages-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding-bottom: 40px;
+  }
+
+  /* Exact A4 Page Styling — Full-Page Balanced Flex Layout */
+  .a4-page {
+    width: 210mm;
+    height: 297mm;
+    background: #fff;
+    padding: 14mm 15mm 14mm 15mm;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+    position: relative;
+    overflow: hidden;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 11pt;
+    line-height: 1.38;
+    color: #000;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .doc-title {
+    text-align: center;
+    font-size: 14pt;
+    font-weight: bold;
+    text-decoration: underline;
+    margin: 0 0 6px 0;
+  }
+
+  .doc-year {
+    text-align: right;
+    font-size: 12pt;
+    font-weight: bold;
+    margin: 0 0 8px 0;
+  }
+
+  .intro-para {
+    text-align: justify;
+    margin: 0 0 10px 0;
+    line-height: 1.55;
+    font-size: 11pt;
+  }
+
+  .fill-val {
+    font-weight: bold;
+    border-bottom: 1px dotted #000;
+    padding: 0 4px;
+    display: inline-block;
+    min-width: 55px;
+  }
+
+  .section-heading {
+    font-weight: bold;
+    font-size: 11.2pt;
+    margin: 4px 0 3px 0;
+  }
+
+  .sub-note {
+    font-size: 9.8pt;
+    margin: 0 0 6px 0;
+  }
+
+  /* Official Print Tables — Auto-stretching to fill page height cleanly */
+  table.official-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 10pt;
+    line-height: 1.3;
+  }
+
+  table.official-table th,
+  table.official-table td {
+    border: 1px solid #000;
+    padding: 6px 6px;
+    vertical-align: top;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+
+  table.official-table th {
+    text-align: center;
+    font-weight: bold;
+    background: #fff;
+  }
+
+  #out_movableTable {
+    flex: 1 1 auto;
+    margin: 4px 0 8px 0;
+  }
+
+  #out_immovableTable {
+    flex: 1.25 1 auto;
+    margin: 4px 0 10px 0;
+  }
+
+  #out_liabTablePage2 {
+    flex: 1 1 auto;
+    margin-top: 4px;
+  }
+
+  #out_liabTablePage3 {
+    flex: 1 1 auto;
+    margin-bottom: 10px;
+  }
+
+  .col-sr {
+    width: 6%;
+    text-align: center;
+  }
+
+  .col-desc {
+    width: 29%;
+  }
+
+  .col-person {
+    width: 13%;
+  }
+
+  .cell-val {
+    white-space: pre-wrap;
+  }
+
+  .footnote-box {
+    margin-top: 6px;
+    font-size: 9.6pt;
+    line-height: 1.36;
+  }
+
+  .p2-table th,
+  .p2-table td {
+    padding: 5px 5px;
+    font-size: 9.5pt;
+    line-height: 1.25;
+  }
+
+  .liab-table th,
+  .liab-table td {
+    padding: 5px 6px;
+    font-size: 9.8pt;
+    line-height: 1.28;
+  }
+
+  .p3-bottom-block {
+    margin-top: auto;
+  }
+
+  .personal-grid {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 6px;
+    font-size: 10.5pt;
+  }
+
+  .personal-grid td {
+    padding: 5px 4px;
+    vertical-align: bottom;
+  }
+
+  .personal-line {
+    border-bottom: 1px solid #000;
+    display: inline-block;
+    min-width: 190px;
+    padding: 0 6px;
+    font-weight: bold;
+  }
+
+  .decl-statement {
+    margin-top: 16px;
+    font-size: 10.6pt;
+  }
+
+  .sign-block {
+    margin-top: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-size: 10.4pt;
+    line-height: 1.6;
+  }
+
+  .sign-right {
+    text-align: left;
+    min-width: 245px;
+  }
+
+  .page-note {
+    margin-top: 16px;
+    padding-top: 8px;
+    border-top: 1px solid #000;
+    font-size: 9.8pt;
+    line-height: 1.36;
+  }
+
+  /* Print Styles - Exact 3 A4 Pages */
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  @media print {
+    body {
+      background: #fff !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    .top-bar,
+    .editor-container,
+    .preview-label {
+      display: none !important;
+    }
+
+    .pages-wrapper {
+      display: block !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      gap: 0 !important;
+    }
+
+    .a4-page {
+      width: 210mm !important;
+      height: 297mm !important;
+      margin: 0 !important;
+      box-shadow: none !important;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .a4-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Top Action Bar -->
+  <div class="top-bar">
+    <div>
+      <h1>Declaration of Assets and Liabilities (2026) — 3-Page A4 PDF Generator</h1>
+    </div>
+    <div class="top-bar-actions">
+      <span class="save-badge" id="saveStatus">Draft saved locally</span>
+      <button type="button" class="btn btn-save" id="manualSaveBtn">Save Draft</button>
+      <button type="button" class="btn btn-export" id="exportJsonBtn">Backup (.json)</button>
+      <button type="button" class="btn btn-export" id="importJsonBtn">Load Backup</button>
+      <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;">
+      <button type="button" class="btn btn-toggle" id="toggleEditorBtn">Edit Form</button>
+      <button type="button" class="btn btn-print" onclick="window.print()">Print / Save as 3-Page PDF</button>
+      <button type="button" class="btn btn-reset" id="resetBtn">Reset Form</button>
+    </div>
+  </div>
+
+  <!-- User Input Form -->
+  <div class="editor-container" id="editorContainer">
+    <div class="editor-note">
+      <strong>Save &amp; Edit Anytime:</strong> Your entries auto-save in this browser and can also be explicitly saved via <strong>Save Draft</strong> or backed up as a <strong>.json</strong> file. Reopen anytime and click <strong>Edit Form</strong> (or load your backup) to fill remaining fields or update existing details.
+    </div>
+
+    <!-- 1. Introductory & Basic Employee Details -->
+    <div class="section-card">
+      <h2>1. Basic &amp; Introductory Details (Page 1 &amp; Page 3)</h2>
+      <div class="grid-3">
+        <div class="field-group">
+          <label>Year</label>
+          <input type="text" data-bind="year" value="2026">
+        </div>
+        <div class="field-group">
+          <label>Name of Employee</label>
+          <input type="text" data-bind="empName" placeholder="e.g. Rajesh Kumar">
+        </div>
+        <div class="field-group">
+          <label>Relation Type</label>
+          <select data-bind="relationType">
+            <option value="son of">son of</option>
+            <option value="daughter of">daughter of</option>
+            <option value="wife of">wife of</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Father's / Husband's Name</label>
+          <input type="text" data-bind="guardianName" placeholder="Father / Husband Name">
+        </div>
+        <div class="field-group">
+          <label>Age (in years)</label>
+          <input type="text" data-bind="age" placeholder="e.g. 38">
+        </div>
+        <div class="field-group">
+          <label>Department (belonging to ... service)</label>
+          <input type="text" data-bind="department" placeholder="e.g. Education Department">
+        </div>
+        <div class="field-group">
+          <label>Designation (पदनाम)</label>
+          <input type="text" data-bind="designation" placeholder="e.g. Pradhan Shikshak">
+        </div>
+        <div class="field-group" style="grid-column: span 2;">
+          <label>School / Office Name (विद्यालय / कार्यालय का नाम)</label>
+          <input type="text" data-bind="officeName" placeholder="e.g. Primary School Veena Babhangama, Supaul">
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top: 12px;">
+        <div class="field-group">
+          <label>Spouse Name(s) (Column Header)</label>
+          <input type="text" data-bind="spouseName" placeholder="Optional">
+        </div>
+        <div class="field-group">
+          <label>Dependant-1 Name (Column Header)</label>
+          <input type="text" data-bind="dep1Name" placeholder="Optional">
+        </div>
+        <div class="field-group">
+          <label>Dependant-2 Name (Column Header)</label>
+          <input type="text" data-bind="dep2Name" placeholder="Optional">
+        </div>
+        <div class="field-group">
+          <label>Dependant-3 Etc. Name (Column Header)</label>
+          <input type="text" data-bind="dep3Name" placeholder="Optional">
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Part A: Movable Assets -->
+    <div class="section-card">
+      <h2>2. Part A — Details of Movable Assets (Page 1) — Empty cells auto-fill as NIL</h2>
+      <div style="overflow-x:auto;">
+        <table class="table-editor" id="movableEditor">
+          <thead>
+            <tr>
+              <th style="width:28%;">Description</th>
+              <th>Self</th>
+              <th>Spouse Name (S)</th>
+              <th>Dependant-1 Name</th>
+              <th>Dependant-2 Name</th>
+              <th>Dependant-3 Etc. Name</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 3. Part B: Immovable Assets -->
+    <div class="section-card">
+      <h2>3. Part B — Details of Immovable Assets (Page 2) — Empty cells auto-fill as NIL</h2>
+      <div style="overflow-x:auto;">
+        <table class="table-editor" id="immovableEditor">
+          <thead>
+            <tr>
+              <th style="width:28%;">Description</th>
+              <th>Self</th>
+              <th>Spouse Name (S)</th>
+              <th>Dependant-1 Name</th>
+              <th>Dependant-2 Name</th>
+              <th>Dependant-3 Etc. Name</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4. Part (2): Liabilities -->
+    <div class="section-card">
+      <h2>4. Part (2) — Liabilities / Overdues (Page 2 &amp; Page 3) — Empty cells auto-fill as NIL</h2>
+      <div style="overflow-x:auto;">
+        <table class="table-editor" id="liabilitiesEditor">
+          <thead>
+            <tr>
+              <th style="width:36%;">Description</th>
+              <th style="width:38%;">Name &amp; Address of Bank / Financial Institution(s) / Department(s)</th>
+              <th style="width:26%;">Amount Outstanding as on 31.12.2026</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="grid-3" style="margin-top: 14px; padding-top: 12px; border-top: 1px dashed #94a3b8;">
+        <div class="field-group">
+          <label>Income Tax Amount (including surcharge)</label>
+          <input type="text" data-bind="incomeTaxAmt" placeholder="e.g. Rs. 15,400/- or NIL">
+        </div>
+        <div class="field-group">
+          <label>Assessment Year (Auto: 2026-27)</label>
+          <input type="text" data-bind="assessmentYear" value="2026-27">
+        </div>
+        <div class="field-group">
+          <label>Permanent Account Number (PAN)</label>
+          <input type="text" data-bind="panNumber" placeholder="e.g. ABCDE1234F" style="text-transform: uppercase;">
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Part C: Personal Details & Declaration -->
+    <div class="section-card">
+      <h2>5. Part C — Personal Details, Place &amp; Date (Page 3)</h2>
+      <div class="grid-3">
+        <div class="field-group">
+          <label>GPF / CPF / PRAN No.</label>
+          <input type="text" data-bind="pranNo" placeholder="Enter GPF/CPF/PRAN No.">
+        </div>
+        <div class="field-group">
+          <label>Gender (M/F)</label>
+          <select data-bind="gender">
+            <option value="">-- Select --</option>
+            <option value="M">M</option>
+            <option value="F">F</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Date of Birth (DD/MM/YYYY)</label>
+          <input type="text" data-bind="dob" placeholder="DD/MM/YYYY">
+        </div>
+        <div class="field-group">
+          <label>Class / Group (Default: C)</label>
+          <input type="text" data-bind="empClass" value="C">
+        </div>
+        <div class="field-group">
+          <label>Cadre (Default: TEACHER)</label>
+          <input type="text" data-bind="cadre" value="TEACHER">
+        </div>
+        <div class="field-group">
+          <label>Home District</label>
+          <input type="text" data-bind="homeDistrict" placeholder="e.g. Supaul / Madhepura">
+        </div>
+        <div class="field-group">
+          <label>Place</label>
+          <input type="text" data-bind="place" placeholder="Enter Place">
+        </div>
+        <div class="field-group">
+          <label>Date</label>
+          <input type="text" data-bind="declDate" placeholder="DD/MM/YYYY">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live 3-Page A4 Print Preview -->
+  <div class="preview-label">Live A4 Print Preview (3 Pages)</div>
+  <div class="pages-wrapper">
+
+    <!-- ==================== PAGE 1 ==================== -->
+    <div class="a4-page" id="page1">
+      <div>
+        <div class="doc-title">Declaration of Assets and Liabilities</div>
+        <div class="doc-year">Year <span id="out_year">2026</span></div>
+
+        <p class="intro-para">
+          I, <span class="fill-val" id="out_empName">&nbsp;</span>,
+          <span id="out_relationType">son/daughter/wife of</span>
+          <span class="fill-val" id="out_guardianName">&nbsp;</span>,
+          aged <span class="fill-val" id="out_age" style="min-width: 35px;">&nbsp;</span> years,
+          belonging to <span class="fill-val" id="out_department">&nbsp;</span> service and presently working as
+          <span class="fill-val" id="out_workingAs">&nbsp;</span> give herein below the details of the assets (immovable, movable, bank balance, etc.) of myself, my spouse and dependants*:
+        </p>
+
+        <div class="section-heading">A. Details of movable assets</div>
+        <div class="sub-note">(Assets in joint name indicating the extent of joint ownership will also have to be given)</div>
+      </div>
+
+      <table class="official-table" id="out_movableTable">
+        <thead>
+          <tr>
+            <th class="col-sr">Sr.<br>No.</th>
+            <th class="col-desc">Description</th>
+            <th class="col-person">Self</th>
+            <th class="col-person">Spouse<br>Name (S)<br><span id="out_spouseHead1" style="font-weight:normal;"></span></th>
+            <th class="col-person">Dependant-1<br>Name<br><span id="out_dep1Head1" style="font-weight:normal;"></span></th>
+            <th class="col-person">Dependant-2<br>Name<br><span id="out_dep2Head1" style="font-weight:normal;"></span></th>
+            <th class="col-person">Dependant-3<br>Etc. Name<br><span id="out_dep3Head1" style="font-weight:normal;"></span></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <div class="footnote-box">
+        <div><strong>Note:</strong> Value of Bonds / shares / Debentures as per the latest market value in Stock Exchange in respect of listed companies and as per books in the case of non listed companies should be given.</div>
+        <div style="margin-top: 4px;">*Dependant here means a person substantially dependent on the income of the employee.</div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE 2 ==================== -->
+    <div class="a4-page" id="page2">
+      <div>
+        <div class="section-heading" style="margin-top:0;">B. Details of Immovable assets</div>
+        <div class="sub-note">[Note: Properties in joint ownership indicating the extent of joint ownership will also have to be indicated]</div>
+      </div>
+
+      <table class="official-table p2-table" id="out_immovableTable">
+        <thead>
+          <tr>
+            <th class="col-sr">Sr.<br>No.</th>
+            <th class="col-desc">Description</th>
+            <th class="col-person">Self</th>
+            <th class="col-person">Spouse<br>Name (S)<br><span id="out_spouseHead2" style="font-weight:normal;"></span></th>
+            <th class="col-person">Dependant-1<br>Name<br><span id="out_dep1Head2" style="font-weight:normal;"></span></th>
+            <th class="col-person">Dependant-2<br>Name<br><span id="out_dep2Head2" style="font-weight:normal;"></span></th>
+            <th class="col-person">Dependant-3<br>Etc. Name<br><span id="out_dep3Head2" style="font-weight:normal;"></span></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <div>
+        <div class="section-heading">(2) I give herein below the details of my liabilities / over dues to public financial institutions and government dues: -</div>
+        <div class="sub-note">[Note: Please give separate details for each item]</div>
+      </div>
+
+      <table class="official-table liab-table" id="out_liabTablePage2">
+        <thead>
+          <tr>
+            <th style="width: 7%;">Sr.<br>No.</th>
+            <th style="width: 39%;">Description</th>
+            <th style="width: 34%;">Name &amp; address of Bank / Financial Institution(s) / Department(s)</th>
+            <th style="width: 20%;">Amount outstanding as on 31.12.2026</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- ==================== PAGE 3 ==================== -->
+    <div class="a4-page" id="page3">
+      <table class="official-table liab-table" id="out_liabTablePage3">
+        <thead>
+          <tr>
+            <th style="width: 7%;">Sr.<br>No.</th>
+            <th style="width: 39%;">Description</th>
+            <th style="width: 34%;">Name &amp; address of Bank / Financial Institution(s) / Department(s)</th>
+            <th style="width: 20%;">Amount outstanding as on 31.12.2026</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <div class="p3-bottom-block">
+        <div class="section-heading">C. Personal Detail</div>
+        <table class="personal-grid">
+          <tr>
+            <td style="width: 34%;">GPF/CPF/PRAN No.</td>
+            <td style="width: 3%;">:-</td>
+            <td style="width: 63%;"><span class="personal-line" id="out_pranNo">&nbsp;</span></td>
+          </tr>
+          <tr>
+            <td>Gender <span style="font-size:9pt;">(M/F)</span></td>
+            <td>:-</td>
+            <td><span class="personal-line" id="out_gender" style="min-width: 80px;">&nbsp;</span></td>
+          </tr>
+          <tr>
+            <td>Date of Birth <span style="font-size:9pt;">(DD/MM/YYYY)</span></td>
+            <td>:-</td>
+            <td><span class="personal-line" id="out_dob">&nbsp;</span></td>
+          </tr>
+          <tr>
+            <td>Class/Group <span style="font-size:9pt;">(A/B/C)</span></td>
+            <td>:-</td>
+            <td><span class="personal-line" id="out_empClass" style="min-width: 80px;">C</span></td>
+          </tr>
+          <tr>
+            <td style="vertical-align: top;">Cadre<br><span style="font-size:8.5pt;">(Full Name e.g. B.A.S.-Bihar Administrative Service, B.S.S.- Bihar Secretariat Service etc.)</span></td>
+            <td style="vertical-align: top;">:-</td>
+            <td style="vertical-align: top;"><span class="personal-line" id="out_cadre">TEACHER</span></td>
+          </tr>
+          <tr>
+            <td>Home District</td>
+            <td>:-</td>
+            <td><span class="personal-line" id="out_homeDistrict">&nbsp;</span></td>
+          </tr>
+        </table>
+
+        <div class="decl-statement">
+          I hereby declare that the above details are true to the best of my knowledge and belief.
+        </div>
+
+        <div class="sign-block">
+          <div>
+            <div>Place: <span class="fill-val" id="out_place" style="min-width: 130px;">&nbsp;</span></div>
+            <div style="margin-top: 8px;">Date: <span class="fill-val" id="out_declDate" style="min-width: 130px;">&nbsp;</span></div>
+          </div>
+          <div class="sign-right">
+            <div style="margin-bottom: 18px;">Signature: _______________________</div>
+            <div>Name of Employee: <span class="fill-val" id="out_empNameSign" style="min-width: 140px;">&nbsp;</span></div>
+            <div>Designation: <span class="fill-val" id="out_designationSign" style="min-width: 165px;">&nbsp;</span></div>
+            <div>Department: <span class="fill-val" id="out_departmentSign" style="min-width: 165px;">&nbsp;</span></div>
+          </div>
+        </div>
+
+        <div class="page-note">
+          <strong>Note:</strong><br>
+          Please sign each page of the declaration. Asset declaration form must be in A4 size white paper with computer typed (single side) in prescribed format.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'property_return_form_2026_v4';
+
+  const movableRows = [
+    { id: 'm1', sr: '(i)', desc: 'Cash' },
+    { id: 'm2', sr: '(ii)', desc: 'Deposits in Banks, Financial Institutions And Non-Banking Financial Companies' },
+    { id: 'm3', sr: '(iii)', desc: 'Bonds, Debentures and Shares in companies' },
+    { id: 'm4', sr: '(iv)', desc: 'Other financial institutions, NSS, Postal Savings, LIC Policies, etc' },
+    { id: 'm5', sr: '(v)', desc: 'Motor Vehicles (details of make, etc.)' },
+    { id: 'm6', sr: '(vi)', desc: 'Jewellery (give details of weight and value)' },
+    { id: 'm7', sr: '(vii)', desc: 'Other assets, such as values of claims / interests' }
+  ];
+
+  const immovableRows = [
+    {
+      id: 'im1',
+      sr: '(i)',
+      desc: 'Agricultural Land\n- Location(s)\n- Survey number(s)\n- Extent (Total measurement)\n- Current market value'
+    },
+    {
+      id: 'im2',
+      sr: '(ii)',
+      desc: 'Non-Agricultural Land\n- Location(s)\n- Survey number(s)\n- Extent (Total measurement)\n- Current market value'
+    },
+    {
+      id: 'im3',
+      sr: '(iii)',
+      desc: 'Buildings (Commercial and residential)\n- Location(s)\n- Survey / door number(s)\n- Extent (Total measurement)\n- Current market value'
+    },
+    {
+      id: 'im4',
+      sr: '(iv)',
+      desc: 'Houses / Apartments, etc.\n- Location(s)\n- Survey / door number(s)\n- Extent (Total measurement)\n- Current market value'
+    },
+    {
+      id: 'im5',
+      sr: '(v)',
+      desc: 'Others (such as interest in property)'
+    }
+  ];
+
+  const liabRowsPage2 = [
+    { id: 'l1', sr: '(a)', desc: '(i) Loans from Banks' },
+    { id: 'l2', sr: '', desc: '(ii) Loans from financial institutions' },
+    { id: 'l3', sr: '', desc: '(iii) Government Dues:\n(a) dues to departments dealing with government accommodation' },
+    { id: 'l4', sr: '', desc: '(b) dues to departments dealing with supply of water' },
+    { id: 'l5', sr: '', desc: '(c) dues to departments dealing with supply of electricity' }
+  ];
+
+  const liabRowsPage3 = [
+    { id: 'l6', sr: '', desc: '(d) dues to departments dealing with telephones' },
+    { id: 'l7', sr: '', desc: '(e) dues to departments dealing with government transport (including aircraft and helicopters)' },
+    { id: 'l8', sr: '', desc: '(f) Other dues, if any' },
+    { id: 'l9', sr: '(b)', desc: '(i) Income Tax including surcharge [Also indicate the assessment year upto which Income Tax Return filed. Give also Permanent Account Number (PAN)]', isIncomeTax: true },
+    { id: 'l10', sr: '', desc: '(ii) Wealth Tax [Also indicate the assessment year upto which Wealth Tax return filed.]' },
+    { id: 'l11', sr: '', desc: '(iii) Sales Tax [Only in case of proprietary business]' },
+    { id: 'l12', sr: '', desc: '(iv) Property Tax' }
+  ];
+
+  const defaultState = {
+    year: '2026',
+    empName: '',
+    relationType: 'son of',
+    guardianName: '',
+    age: '',
+    department: '',
+    designation: '',
+    officeName: '',
+    spouseName: '',
+    dep1Name: '',
+    dep2Name: '',
+    dep3Name: '',
+    incomeTaxAmt: '',
+    assessmentYear: '2026-27',
+    panNumber: '',
+    pranNo: '',
+    gender: '',
+    dob: '',
+    empClass: 'C',
+    cadre: 'TEACHER',
+    homeDistrict: '',
+    place: '',
+    declDate: '',
+    cells: {}
+  };
+
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return Object.assign({}, defaultState, parsed, {
+          cells: Object.assign({}, parsed.cells || {})
+        });
+      }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+
+  function formatNowTime() {
+    const now = new Date();
+    return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+
+  function saveState(explicitMsg) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const badge = document.getElementById('saveStatus');
+      badge.textContent = explicitMsg ? `Saved (${formatNowTime()})` : 'Auto-saved locally';
+    } catch (e) {}
+  }
+
+  function valOrNil(v) {
+    const trimmed = (v || '').trim();
+    return trimmed === '' ? 'NIL' : trimmed;
+  }
+
+  function escHtml(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/\n/g, '<br>');
+  }
+
+  function buildPersonMatrixEditor(tableId, rows) {
+    const tbody = document.querySelector(`#${tableId} tbody`);
+    tbody.innerHTML = '';
+    const cols = ['self', 'spouse', 'dep1', 'dep2', 'dep3'];
+    rows.forEach(r => {
+      const tr = document.createElement('tr');
+      const tdDesc = document.createElement('td');
+      tdDesc.innerHTML = `<strong>${r.sr}</strong> ${escHtml(r.desc)}`;
+      tr.appendChild(tdDesc);
+
+      cols.forEach(c => {
+        const key = `${r.id}_${c}`;
+        const td = document.createElement('td');
+        const ta = document.createElement('textarea');
+        ta.rows = 2;
+        ta.placeholder = 'NIL';
+        ta.value = state.cells[key] || '';
+        ta.addEventListener('input', () => {
+          state.cells[key] = ta.value;
+          saveState(false);
+          renderPreview();
+        });
+        td.appendChild(ta);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function buildLiabilitiesEditor() {
+    const tbody = document.querySelector('#liabilitiesEditor tbody');
+    tbody.innerHTML = '';
+    const allLiab = [...liabRowsPage2, ...liabRowsPage3];
+    allLiab.forEach(r => {
+      const tr = document.createElement('tr');
+      const tdDesc = document.createElement('td');
+      tdDesc.innerHTML = `${r.sr ? '<strong>' + r.sr + '</strong> ' : ''}${escHtml(r.desc)}`;
+      tr.appendChild(tdDesc);
+
+      if (r.isIncomeTax) {
+        const tdCombined = document.createElement('td');
+        tdCombined.colSpan = 2;
+        tdCombined.style.background = '#eff6ff';
+        tdCombined.style.color = '#1e3a8a';
+        tdCombined.style.fontSize = '0.82rem';
+        tdCombined.innerHTML = 'Filled automatically from the <strong>Income Tax Amount</strong>, <strong>Assessment Year (2026-27)</strong>, and <strong>PAN</strong> fields just below this table.';
+        tr.appendChild(tdCombined);
+      } else {
+        ['inst', 'amt'].forEach(col => {
+          const key = `${r.id}_${col}`;
+          const td = document.createElement('td');
+          const ta = document.createElement('textarea');
+          ta.rows = 2;
+          ta.placeholder = 'NIL';
+          ta.value = state.cells[key] || '';
+          ta.addEventListener('input', () => {
+            state.cells[key] = ta.value;
+            saveState(false);
+            renderPreview();
+          });
+          td.appendChild(ta);
+          tr.appendChild(td);
+        });
+      }
+      tbody.appendChild(tr);
+    });
+  }
+
+  function syncInputsFromState() {
+    document.querySelectorAll('[data-bind]').forEach(el => {
+      const field = el.getAttribute('data-bind');
+      if (state[field] !== undefined) {
+        el.value = state[field];
+      }
+    });
+    buildPersonMatrixEditor('movableEditor', movableRows);
+    buildPersonMatrixEditor('immovableEditor', immovableRows);
+    buildLiabilitiesEditor();
+  }
+
+  function bindInputs() {
+    document.querySelectorAll('[data-bind]').forEach(el => {
+      const field = el.getAttribute('data-bind');
+      el.addEventListener('input', () => {
+        state[field] = el.value;
+        saveState(false);
+        renderPreview();
+      });
+      el.addEventListener('change', () => {
+        state[field] = el.value;
+        saveState(false);
+        renderPreview();
+      });
+    });
+  }
+
+  function renderPersonMatrixPreview(tableId, rows) {
+    const tbody = document.querySelector(`#${tableId} tbody`);
+    tbody.innerHTML = '';
+    const cols = ['self', 'spouse', 'dep1', 'dep2', 'dep3'];
+    rows.forEach(r => {
+      const tr = document.createElement('tr');
+      const tdSr = document.createElement('td');
+      tdSr.className = 'col-sr';
+      tdSr.textContent = r.sr;
+      tr.appendChild(tdSr);
+
+      const tdDesc = document.createElement('td');
+      tdDesc.className = 'col-desc cell-val';
+      tdDesc.textContent = r.desc;
+      tr.appendChild(tdDesc);
+
+      cols.forEach(c => {
+        const key = `${r.id}_${c}`;
+        const td = document.createElement('td');
+        td.className = 'col-person cell-val';
+        td.textContent = valOrNil(state.cells[key]);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderLiabilitiesPreview(tableId, rows) {
+    const tbody = document.querySelector(`#${tableId} tbody`);
+    tbody.innerHTML = '';
+    rows.forEach(r => {
+      const tr = document.createElement('tr');
+      const tdSr = document.createElement('td');
+      tdSr.style.textAlign = 'center';
+      tdSr.style.fontWeight = 'bold';
+      tdSr.textContent = r.sr;
+      tr.appendChild(tdSr);
+
+      const tdDesc = document.createElement('td');
+      tdDesc.className = 'cell-val';
+      tdDesc.textContent = r.desc;
+      tr.appendChild(tdDesc);
+
+      if (r.isIncomeTax) {
+        const tdIt = document.createElement('td');
+        tdIt.colSpan = 2;
+        tdIt.className = 'cell-val';
+        const taxVal = valOrNil(state.incomeTaxAmt);
+        const ayVal = (state.assessmentYear || '2026-27').trim() || '2026-27';
+        const panVal = valOrNil((state.panNumber || '').toUpperCase());
+        tdIt.textContent = `Income Tax - ${taxVal}\nAssessment Year - ${ayVal}\nPAN - ${panVal}`;
+        tr.appendChild(tdIt);
+      } else {
+        const tdInst = document.createElement('td');
+        tdInst.className = 'cell-val';
+        tdInst.textContent = valOrNil(state.cells[`${r.id}_inst`]);
+        tr.appendChild(tdInst);
+
+        const tdAmt = document.createElement('td');
+        tdAmt.className = 'cell-val';
+        tdAmt.textContent = valOrNil(state.cells[`${r.id}_amt`]);
+        tr.appendChild(tdAmt);
+      }
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderPreview() {
+    document.getElementById('out_year').textContent = (state.year || '2026').trim();
+    document.getElementById('out_empName').textContent = state.empName.trim() || '______________________';
+    document.getElementById('out_relationType').textContent = state.relationType || 'son/daughter/wife of';
+    document.getElementById('out_guardianName').textContent = state.guardianName.trim() || '______________________';
+    document.getElementById('out_age').textContent = state.age.trim() || '____';
+    document.getElementById('out_department').textContent = state.department.trim() || '____________________';
+
+    const desig = state.designation.trim();
+    const office = state.officeName.trim();
+    let workingAsText = '';
+    if (desig && office) {
+      workingAsText = `${desig}, ${office}`;
+    } else if (desig) {
+      workingAsText = desig;
+    } else if (office) {
+      workingAsText = office;
+    } else {
+      workingAsText = '________________________________________';
+    }
+    document.getElementById('out_workingAs').textContent = workingAsText;
+
+    const sp = state.spouseName.trim() ? `(${state.spouseName.trim()})` : '';
+    const d1 = state.dep1Name.trim() ? `(${state.dep1Name.trim()})` : '';
+    const d2 = state.dep2Name.trim() ? `(${state.dep2Name.trim()})` : '';
+    const d3 = state.dep3Name.trim() ? `(${state.dep3Name.trim()})` : '';
+
+    ['1', '2'].forEach(p => {
+      document.getElementById(`out_spouseHead${p}`).textContent = sp;
+      document.getElementById(`out_dep1Head${p}`).textContent = d1;
+      document.getElementById(`out_dep2Head${p}`).textContent = d2;
+      document.getElementById(`out_dep3Head${p}`).textContent = d3;
+    });
+
+    renderPersonMatrixPreview('out_movableTable', movableRows);
+    renderPersonMatrixPreview('out_immovableTable', immovableRows);
+    renderLiabilitiesPreview('out_liabTablePage2', liabRowsPage2);
+    renderLiabilitiesPreview('out_liabTablePage3', liabRowsPage3);
+
+    document.getElementById('out_pranNo').textContent = valOrNil(state.pranNo);
+    document.getElementById('out_gender').textContent = valOrNil(state.gender);
+    document.getElementById('out_dob').textContent = valOrNil(state.dob);
+    document.getElementById('out_empClass').textContent = (state.empClass || '').trim() || 'C';
+    document.getElementById('out_cadre').textContent = (state.cadre || '').trim() || 'TEACHER';
+    document.getElementById('out_homeDistrict').textContent = valOrNil(state.homeDistrict);
+
+    document.getElementById('out_place').textContent = state.place.trim() || '__________________';
+    document.getElementById('out_declDate').textContent = state.declDate.trim() || '__________________';
+
+    document.getElementById('out_empNameSign').textContent = state.empName.trim() || '______________________';
+    document.getElementById('out_designationSign').textContent = desig || '______________________';
+    document.getElementById('out_departmentSign').textContent = state.department.trim() || '______________________';
+  }
+
+  // Toggle editor visibility
+  const toggleBtn = document.getElementById('toggleEditorBtn');
+  const editorContainer = document.getElementById('editorContainer');
+  function updateToggleLabel() {
+    const isHidden = editorContainer.classList.contains('hidden');
+    toggleBtn.textContent = isHidden ? 'Edit Form' : 'Hide Form';
+  }
+  toggleBtn.addEventListener('click', () => {
+    editorContainer.classList.toggle('hidden');
+    updateToggleLabel();
+  });
+
+  // Explicit Save Draft button
+  document.getElementById('manualSaveBtn').addEventListener('click', () => {
+    saveState(true);
+    alert('आपका ड्राफ्ट सेव हो गया है। आप इसे कभी भी दोबारा खोलकर एडिट या पूरा कर सकते हैं।');
+  });
+
+  // Export JSON backup
+  document.getElementById('exportJsonBtn').addEventListener('click', () => {
+    saveState(true);
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const safeName = (state.empName || 'draft').trim().replace(/[^a-zA-Z0-9_-]+/g, '_');
+    a.href = url;
+    a.download = `Property_Return_2026_${safeName}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Import JSON backup
+  const importInput = document.getElementById('importJsonInput');
+  document.getElementById('importJsonBtn').addEventListener('click', () => {
+    importInput.click();
+  });
+  importInput.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        state = Object.assign({}, defaultState, parsed, {
+          cells: Object.assign({}, parsed.cells || {})
+        });
+        saveState(true);
+        syncInputsFromState();
+        renderPreview();
+        editorContainer.classList.remove('hidden');
+        updateToggleLabel();
+        alert('बैकअप सफलतापूर्वक लोड हो गया है। अब आप इसे एडिट कर सकते हैं।');
+      } catch (err) {
+        alert('मान्य JSON बैकअप फ़ाइल चुनें।');
+      }
+      importInput.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  // Reset form
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (confirm('Are you sure you want to clear all saved entries and reset the form?')) {
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(defaultState));
+      syncInputsFromState();
+      renderPreview();
+      document.getElementById('saveStatus').textContent = 'Form reset';
+    }
+  });
+
+  // Initialize
+  syncInputsFromState();
+  bindInputs();
+  renderPreview();
+  updateToggleLabel();
+})();
+</script>
+</body>
+</html>

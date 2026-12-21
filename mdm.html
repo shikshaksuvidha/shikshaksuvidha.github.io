@@ -52,20 +52,21 @@
     }
 
     /* Print Stylesheet for A4 Landscape Official Register */
-    @media print {
-      @page {
+@media print {
+    @page {
         size: A4 landscape;
-        margin: 8mm;
-      }
-      body {
+        margin: 4mm 5mm;
+    }
+    body {
         background: #ffffff !important;
         padding: 0 !important;
         margin: 0 !important;
-      }
-      .no-print {
+        line-height: 1.1 !important;
+    }
+    .no-print {
         display: none !important;
-      }
-      .print-only-area {
+    }
+    .print-only-area {
         display: block !important;
         width: 100% !important;
         overflow: visible !important;
@@ -73,19 +74,25 @@
         border: none !important;
         padding: 0 !important;
         margin: 0 !important;
-      }
-      .register-scroll {
-        overflow: visible !important;
-      }
-      .dept-table {
-        font-size: 9pt !important;
-        width: 100% !important;
-      }
-      .dept-table th, .dept-table td {
-        border: 1px solid #000000 !important;
-        padding: 3px 4px !important;
-      }
     }
+    .register-scroll {
+        overflow: visible !important;
+    }
+    .dept-table {
+        font-size: 7.5pt !important;
+        width: 100% !important;
+        border-collapse: collapse !important;
+        line-height: 1.05 !important;
+    }
+    .dept-table th, .dept-table td {
+        border: 1px solid #000000 !important;
+        padding: 1.5px 3px !important;
+        line-height: 1.05 !important;
+    }
+    .dept-table tr {
+        page-break-inside: avoid !important;
+    }
+}
   </style>
   <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-0HEVDZ5T0D"></script>

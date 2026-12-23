@@ -59,50 +59,86 @@ nav{font-size:13px;color:#dcece6}
 .tools{
  display:grid;grid-template-columns:repeat(2,1fr);gap:20px
 }
-/* Compact Tool Cards */
+/* Beautiful Compact Tool Cards */
+
 .tools{
- grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
- gap:16px;
-}
-.card{
- padding:16px;
- border-radius:14px;
-}
-.tool-icon{
- width:42px;
- height:42px;
- font-size:23px;
- margin-bottom:10px;
-}
-.card h3{
- font-size:16px;
-}
-.card p{
- font-size:12px;
- min-height:40px;
-}
-.status{
- margin:10px 0;
-}
-.card button{
- padding:9px;
- font-size:12px;
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:18px;
 }
 
-/* Mobile Layout */
+.card{
+ padding:18px;
+ border-radius:15px;
+ box-shadow:0 4px 16px #153b3010;
+ display:flex;
+ flex-direction:column;
+}
+
+.card:hover{
+ transform:translateY(-3px);
+ box-shadow:0 8px 22px #153b3020;
+}
+
+.tool-icon{
+ width:46px;
+ height:46px;
+ border-radius:13px;
+ font-size:25px;
+ margin-bottom:12px;
+}
+
+.card h3{
+ font-size:17px;
+ line-height:1.5;
+ margin-bottom:7px;
+}
+
+.card p{
+ font-size:13px;
+ line-height:1.7;
+ min-height:55px;
+}
+
+.status{
+ font-size:11px;
+ padding:5px 10px;
+ margin:12px 0;
+}
+
+.card button{
+ margin-top:auto;
+ padding:10px;
+ font-size:13px;
+ border-radius:9px;
+}
+
+/* Large Screen */
+@media(min-width:1200px){
+ .tools{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+ }
+}
+
+/* Mobile */
 @media(max-width:600px){
  .tools{
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:12px;
  }
  .card{
-  padding:12px;
+  padding:13px;
  }
  .card h3{
-  font-size:14px;
+  font-size:15px;
  }
  .card p{
-  font-size:11px;
+  font-size:12px;
+  min-height:65px;
+ }
+ .card button{
+  font-size:12px;
+  padding:9px 5px;
  }
 }
 </style>

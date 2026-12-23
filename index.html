@@ -59,55 +59,52 @@ nav{font-size:13px;color:#dcece6}
 .tools{
  display:grid;grid-template-columns:repeat(2,1fr);gap:20px
 }
+/* Compact Tool Cards */
+.tools{
+ grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+ gap:16px;
+}
 .card{
- background:white;border:1px solid #e4ece8;
- border-radius:17px;padding:24px;
- box-shadow:0 5px 20px #153b3010;
- transition:.2s
+ padding:16px;
+ border-radius:14px;
 }
-.card:hover{transform:translateY(-3px);box-shadow:0 9px 25px #153b3020}
 .tool-icon{
- width:52px;height:52px;border-radius:14px;
- display:grid;place-items:center;font-size:27px;
- margin-bottom:15px
+ width:42px;
+ height:42px;
+ font-size:23px;
+ margin-bottom:10px;
 }
-.green{background:#e4f5eb}
-.blue{background:#e8efff}
-.card h3{font-size:19px;margin-bottom:7px}
-.card p{font-size:13px;color:#74827c;min-height:43px}
+.card h3{
+ font-size:16px;
+}
+.card p{
+ font-size:12px;
+ min-height:40px;
+}
 .status{
- display:inline-block;font-size:11px;
- background:#fff4df;color:#946314;
- padding:4px 10px;border-radius:20px;margin:14px 0
+ margin:10px 0;
 }
 .card button{
- display:block;width:100%;padding:11px;
- border:0;border-radius:9px;
- background:#176b50;color:white;
- font-size:14px;font-weight:bold;cursor:pointer
+ padding:9px;
+ font-size:12px;
 }
-.card button:disabled{background:#e9eeeb;color:#75827c;cursor:default}
-.info{
- margin-top:27px;padding:20px;
- background:#eaf3ef;border-radius:14px;
- text-align:center;font-size:13px;color:#365b4e
-}
-footer{
- background:#123d36;color:#d3e3dc;
- text-align:center;padding:24px 15px;
- font-size:12px;margin-top:25px
-}
-footer strong{color:white}
+
+/* Mobile Layout */
 @media(max-width:600px){
- header{padding:14px 5%}
- .brand h1{font-size:19px}
- nav{display:none}
- .hero{padding:42px 6% 48px}
- .container{padding:28px 15px}
- .tools{grid-template-columns:1fr;gap:14px}
- .card{padding:20px}
-}
-</style>
+ .tools{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+ }
+ .card{
+  padding:12px;
+ }
+ .card h3{
+  font-size:14px;
+ }
+ .card p{
+  font-size:11px;
+ }
+}</style>
 
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-0HEVDZ5T0D"></script>

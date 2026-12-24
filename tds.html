@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Form 16 & Income Statement Generator (FY 2026-27)</title>
+  <!-- Tailwind CSS for clean control panel UI -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Base Typography */
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* Official A4 Sheet Styling (Screen Preview + Print) */
+    .a4-page {
+      width: 210mm;
+      min-height: 285mm;
+      background: #ffffff;
+      margin: 12px auto;
+      padding: 6mm 7mm;
+      box-sizing: border-box;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #000000;
+      font-family: 'Inter', 'Noto Sans Devanagari', Arial, sans-serif;
+      font-size: 9.5px;
+      line-height: 1.2;
+      overflow: visible;
+    }
+    .a4-page > div:first-child {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    /* Strict Black Bordered Official Tables */
+    .gov-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1.3px solid #000;
+      table-layout: fixed;
+    }
+    .gov-table th,
+    .gov-table td {
+      border: 1px solid #000;
+      padding: 3.5px 4px;
+      vertical-align: middle;
+      word-wrap: break-word;
+    }
+    .gov-table th {
+      font-weight: 700;
+      background-color: #f8fafc;
+    }
+
+    .text-num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .text-center-cell {
+      text-align: center;
+    }
+    .dotted-blank {
+      display: inline-block;
+      min-width: 120px;
+      border-bottom: 1.2px dotted #000;
+      text-align: center;
+      font-weight: 700;
+      padding: 0 4px;
+    }
+
+    /* Calibrated table variants to fill ~96-98% of A4 height with NO overflow */
+    .compact-table th,
+    .compact-table td {
+      padding: 3.5px 4px;
+      font-size: 9.5px;
+      line-height: 1.2;
+    }
+    .salary-table th,
+    .salary-table td {
+      padding: 3px 3px;
+      font-size: 9.5px;
+      line-height: 1.18;
+    }
+
+    /* Page 2 calculation sheet calibrated slightly tighter so all rows + signatures fit */
+    #page2 .compact-table th,
+    #page2 .compact-table td {
+      padding: 2.5px 4px;
+      font-size: 9px;
+      line-height: 1.18;
+    }
+
+    /* Screen responsiveness wrapper for preview */
+    .preview-scroll {
+      overflow-x: auto;
+      padding-bottom: 16px;
+    }
+
+    /* Print Styles: Exact 2 A4 Portrait Pages, Zero Overflow & Zero Extra Blank Page */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 6mm;
+      }
+      html, body {
+        width: 100%;
+        height: auto;
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .preview-scroll {
+        overflow: visible !important;
+        padding: 0 !important;
+      }
+      .a4-page {
+        width: 198mm !important;
+        height: 284mm !important;
+        min-height: 284mm !important;
+        max-height: 284mm !important;
+        margin: 0 !important;
+        padding: 3mm 4mm !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        overflow: hidden !important;
+      }
+      .a4-page > div:first-child {
+        flex: 0 0 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+      }
+      .a4-page:last-child,
+      .a4-page:last-of-type {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      .gov-table th {
+        background-color: #f1f5f9 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- ==================== CONTROL PANEL (HIDDEN IN PRINT) ==================== -->
+  <div class="no-print max-w-6xl mx-auto p-3 sm:p-5">
+    <!-- Top Header Bar -->
+    <div class="bg-gradient-to-r from-indigo-700 via-blue-700 to-sky-700 text-white rounded-2xl shadow-lg p-4 sm:p-5 mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight">Form No. 16 (TDS) & Income Statement Generator</h1>
+        <p class="text-xs sm:text-sm text-blue-100 mt-0.5">बिहार सरकार (शिक्षा विभाग) | FY 2026-27 • AY 2027-28 • ऑफलाइन A4 प्रिंट-रेडी</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="resetForm()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium transition">
+          नया / रीसेट
+        </button>
+        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/>
+          </svg>
+          प्रिंट करें / PDF सेव करें (2 A4 Pages)
+        </button>
+      </div>
+    </div>
+
+    <!-- Notification Toast Banner -->
+    <div id="toastBanner" class="hidden mb-3 px-4 py-2.5 rounded-xl text-sm font-medium border shadow-sm transition"></div>
+
+    <!-- LocalStorage Profile Manager -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-4">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+        <div class="flex-1">
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1">सेव किए गए प्रोफाइल (LocalStorage — ऑफलाइन)</label>
+          <div class="flex gap-2">
+            <select id="profileSelect" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="">-- कोई सेव किया गया कर्मचारी चुनें --</option>
+            </select>
+            <button onclick="loadSelectedProfile()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-medium transition">लोड करें</button>
+            <button onclick="deleteSelectedProfile()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-medium transition">डिलीट</button>
+          </div>
+        </div>
+        <button onclick="saveCurrentProfile()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition whitespace-nowrap">
+          💾 वर्तमान डेटा सेव करें
+        </button>
+      </div>
+    </div>
+
+    <!-- Basic Details + Regime Card -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 mb-4">
+      <h2 class="text-sm sm:text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-3">1. कर्मचारी, कार्यालय एवं टैक्स रिज़ीम विवरण</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">1. कर्मचारी का नाम (Name)</label>
+          <input id="empName" type="text" placeholder="जैसे: Ramesh Kumar" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" oninput="updateAll()" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">2. पदनाम (Designation)</label>
+          <input id="empDesig" type="text" placeholder="जैसे: School Teacher" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" oninput="updateAll()" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">3. PAN No. (Employee)</label>
+          <input id="empPan" type="text" maxlength="10" placeholder="ABCDE1234F" class="w-full uppercase rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" oninput="this.value=this.value.toUpperCase(); updateAll()" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">4. जिला का नाम (District)</label>
+          <input id="district" type="text" value="Gopalganj" placeholder="जैसे: Gopalganj" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" oninput="updateAll()" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">5. TAN No. of Deductor</label>
+          <input id="deductorTan" type="text" maxlength="10" value="PTND01409C" placeholder="PTND01409C" class="w-full uppercase rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" oninput="this.value=this.value.toUpperCase(); updateAll()" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">6. Deductor का नाम <span class="text-slate-400 font-normal">(यदि ज्ञात हो)</span></label>
+          <input id="deductorName" type="text" placeholder="यदि ज्ञात हो (खाली छोड़ने पर डॉटेड लाइन)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" oninput="updateAll()" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">7. Deductor के पिता का नाम <span class="text-slate-400 font-normal">(यदि ज्ञात हो)</span></label>
+          <input id="deductorFather" type="text" placeholder="यदि ज्ञात हो (खाली छोड़ने पर डॉटेड लाइन)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" oninput="updateAll()" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">PAN No. of Deductor <span class="text-slate-400 font-normal">(वैकल्पिक)</span></label>
+          <input id="deductorPan" type="text" maxlength="10" placeholder="वैकल्पिक" class="w-full uppercase rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" oninput="this.value=this.value.toUpperCase(); updateAll()" />
+        </div>
+      </div>
+
+      <!-- Regime & Default Info Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4 pt-3 border-t border-slate-100">
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-indigo-800 mb-1">टैक्स रिज़ीम (Option u/s 115BAC?)</label>
+          <select id="taxRegime" class="w-full rounded-xl border-2 border-indigo-300 bg-indigo-50 px-3 py-2 text-sm font-semibold text-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" onchange="onRegimeChange()">
+            <option value="YES">YES — नई व्यवस्था (New Tax Regime u/s 115BAC) • Std. Ded: ₹75,000</option>
+            <option value="NO">NO — पुरानी व्यवस्था (Old Tax Regime) • Std. Ded: ₹50,000</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Standard Deduction (ऑटो)</label>
+          <input id="stdDeduction" type="number" value="75000" class="w-full rounded-xl border border-slate-300 bg-amber-50 px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" oninput="updateAll()" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">FY / AY (डिफ़ॉल्ट)</label>
+          <div class="flex gap-1.5">
+            <input id="fyInput" type="text" value="2026-27" class="w-1/2 rounded-xl border border-slate-300 bg-slate-50 px-2 py-2 text-xs font-semibold text-center" oninput="updateAll()" />
+            <input id="ayInput" type="text" value="2027-28" class="w-1/2 rounded-xl border border-slate-300 bg-slate-50 px-2 py-2 text-xs font-semibold text-center" oninput="updateAll()" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Monthly Salary Grid Card -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 mb-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2 mb-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-800">2. मासिक वेतन तालिका (March 2026 – February 2027)</h2>
+          <p class="text-xs text-slate-500">HRMS पोर्टल से Employee Yearly Bill Report डाउनलोड कर उसके अनुसार भरें। सितंबर माह में प्रोफेशनल टैक्स जरूर भरें।</p>
+        </div>
+        <button onclick="copyFirstRowToAll()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-sm transition self-start sm:self-auto">
+          📋 पहली पंक्ति (Mar-26) सभी महीनों में कॉपी करें
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs border-collapse min-w-[740px]">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700">
+              <th class="border border-slate-300 p-2 text-left w-24">माह</th>
+              <th class="border border-slate-300 p-2">Basic Pay</th>
+              <th class="border border-slate-300 p-2">D.A.</th>
+              <th class="border border-slate-300 p-2">M.A. (Medical)</th>
+              <th class="border border-slate-300 p-2">H.R.A.</th>
+              <th class="border border-slate-300 p-2">NPS (P.F/NPS)</th>
+              <th class="border border-slate-300 p-2">P.Tax</th>
+              <th class="border border-slate-300 p-2">I. Tax / TDS <span class="font-normal text-slate-400">(वैकल्पिक)</span></th>
+            </tr>
+          </thead>
+          <tbody id="salaryInputBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Arrears Section -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-4 pt-3 border-t border-slate-100">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">कुल DA Arrear</label>
+          <input id="daArrear" type="number" value="0" min="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" oninput="updateAll()" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">DA Arrear में NPS कटौती</label>
+          <input id="daArrearNPS" type="number" value="0" min="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" oninput="updateAll()" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">अन्य एरियर (Other Arrear)</label>
+          <input id="otherArrear" type="number" value="0" min="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" oninput="updateAll()" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">अन्य एरियर में NPS कटौती</label>
+          <input id="otherArrearNPS" type="number" value="0" min="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" oninput="updateAll()" />
+        </div>
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5 flex flex-col justify-center">
+          <div class="text-[11px] text-blue-700 font-medium">कुल सकल वेतन (Gross Salary)</div>
+          <div id="liveGrossBadge" class="text-lg font-extrabold text-blue-900">₹0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preview Hint -->
+    <div class="text-center text-xs text-slate-500 mb-2">
+      नीचे दोनों <strong>A4 प्रिंट-रेडी पेज</strong> का लाइव प्रीव्यू है। प्रिंट करने के लिए ऊपर हरा <strong>प्रिंट करें</strong> बटन दबाएँ।
+    </div>
+  </div>
+
+  <!-- ==================== A4 PRINT PREVIEW AREA ==================== -->
+  <div class="preview-scroll">
+
+    <!-- ==================== PAGE 1: FORM NO. 16 (T.D.S.) ==================== -->
+    <section class="a4-page" id="page1">
+      <div>
+        <!-- Top Header Box -->
+        <div class="flex items-start justify-between mb-1.5">
+          <div class="border border-black px-2 py-1 text-center w-32">
+            <div class="font-bold text-[10px] border-b border-black pb-0.5">Form No. - 16</div>
+            <div class="text-[8px] pt-0.5">[See Rule 31(1) (a)]</div>
+          </div>
+          <div class="flex-1 text-center px-2">
+            <div class="text-[19px] font-extrabold tracking-widest leading-none">T.D.S.</div>
+            <div class="text-[9.5px] font-bold mt-1">Certificate under Section 203 of the Income-Tax Act. 1961 for tax deducted at source from income chargeable under the head "SALARIES"</div>
+          </div>
+          <div class="w-16 text-right text-[8px] text-slate-500">Page 1/2</div>
+        </div>
+
+        <!-- Employer & Employee Details Table -->
+        <table class="gov-table compact-table mb-1.5">
+          <tr>
+            <td style="width: 52%;"><strong>Name and address of the Employer</strong></td>
+            <td style="width: 48%;"><strong>Name and designation of the Employee</strong></td>
+          </tr>
+          <tr>
+            <td style="height: 22px; font-weight: 700; font-size: 9.5px;" id="p1Employer">District Programme Officer, Establishment, Gopalganj</td>
+            <td style="height: 22px; font-weight: 700; font-size: 9.5px;" id="p1Employee">&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding: 0;">
+              <table class="w-full border-collapse">
+                <tr>
+                  <td class="text-center-cell font-bold" style="width:50%; border:none; border-right:1px solid #000; border-bottom:1px solid #000;">PAN NO. OF THE DEDUCTOR</td>
+                  <td class="text-center-cell font-bold" style="width:50%; border:none; border-bottom:1px solid #000;">TAN NO. OF DEDUCTOR</td>
+                </tr>
+                <tr>
+                  <td class="text-center-cell font-bold" style="height:18px; border:none; border-right:1px solid #000;" id="p1DeductorPan">&nbsp;</td>
+                  <td class="text-center-cell font-bold" style="height:18px; border:none;" id="p1DeductorTan">PTND01409C</td>
+                </tr>
+              </table>
+            </td>
+            <td style="padding: 0;">
+              <table class="w-full border-collapse">
+                <tr>
+                  <td class="text-center-cell font-bold" style="width:52%; border:none; border-right:1px solid #000;">PAN NO. OF THE EMPLOYEE</td>
+                  <td class="text-center-cell font-bold" style="width:48%; height:30px; font-size:10px; border:none;" id="p1EmpPan">&nbsp;</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td class="text-center-cell font-bold" style="font-size:9.5px;">Financial Year - <span id="p1FY">2026-27</span></td>
+            <td class="text-center-cell font-bold" style="font-size:9.5px;">Assessment Year - <span id="p1AY">2027-28</span></td>
+          </tr>
+        </table>
+
+        <!-- Quarters & Period Table -->
+        <table class="gov-table compact-table mb-1.5">
+          <tr>
+            <th class="text-center-cell" rowspan="2" style="width: 14%;">Quarter</th>
+            <th class="text-center-cell" rowspan="2" style="width: 34%;">Acknowledgement No.</th>
+            <th class="text-center-cell" colspan="2" style="width: 34%;">Period</th>
+            <th class="text-center-cell" rowspan="2" style="width: 18%;">Assessment Year</th>
+          </tr>
+          <tr>
+            <th class="text-center-cell" style="width: 17%;">From</th>
+            <th class="text-center-cell" style="width: 17%;">To</th>
+          </tr>
+          <tr>
+            <td class="text-center-cell font-bold">24Q I</td>
+            <td>&nbsp;</td>
+            <td class="text-center-cell font-bold" rowspan="4" style="font-size: 9.5px;">March 2026</td>
+            <td class="text-center-cell font-bold" rowspan="4" style="font-size: 9.5px;">February 2027</td>
+            <td class="text-center-cell font-bold" rowspan="4" style="font-size: 9.5px;" id="p1AY2">2027-28</td>
+          </tr>
+          <tr><td class="text-center-cell font-bold">24Q II</td><td>&nbsp;</td></tr>
+          <tr><td class="text-center-cell font-bold">24Q III</td><td>&nbsp;</td></tr>
+          <tr><td class="text-center-cell font-bold">24Q IV</td><td>&nbsp;</td></tr>
+        </table>
+
+        <!-- Section Title -->
+        <div class="text-center font-bold text-[9.5px] uppercase border border-black border-b-0 bg-slate-100 py-0.5">
+          Details of Salary Paid and Any Other Income and Tax Deducted
+        </div>
+
+        <!-- Main Dual-Side Calculation Table -->
+        <table class="gov-table compact-table" style="border-top: 1px solid #000;">
+          <tr>
+            <!-- LEFT SIDE -->
+            <td style="width: 50%; padding: 0; vertical-align: top; border-right: 1.4px solid #000;">
+              <table class="w-full border-collapse compact-table">
+                <tr>
+                  <th class="text-center-cell" style="width:8%;">A</th>
+                  <th style="width:58%;">Whether option for taxation u/s 115BAC?</th>
+                  <th class="text-center-cell" style="width:10%;">&nbsp;</th>
+                  <th class="text-center-cell" style="width:24%; font-size:9.5px;" id="p1Regime">YES</th>
+                </tr>
+                <tr>
+                  <td class="text-center-cell font-bold">1</td>
+                  <td><strong>GROSS SALARY</strong></td>
+                  <td class="text-center-cell">Rs.</td>
+                  <td class="text-num font-bold" id="p1Gross">0</td>
+                </tr>
+                <tr>
+                  <td class="text-center-cell font-bold">2</td>
+                  <td>(a) LESS : Allowance to the extent exempt u/s 10(13A)</td>
+                  <td class="text-center-cell">Rs.</td>
+                  <td class="text-num">0</td>
+                </tr>
+                <tr>
+                  <td>&nbsp;</td>
+                  <td>(b) LESS : Allowance to the extent exempt u/s 10(14)(i)</td>
+                  <td class="text-center-cell">Rs.</td>
+                  <td class="text-num">0</td>
+                </tr>
+                <tr>
+                  <td class="text-center-cell font-bold">3</td>
+                  <td><strong>BALANCE (1-2)</strong></td>
+                  <td class="text-center-cell">Rs.</td>
+                  <td class="text-num font-bold" id="p1Balance">0</td>
+                </tr>
+                <tr>
+                  <td class="text-center-cell font-bold">4</td>
+                  <td>ADD: ANY OTHER INCOME REPORTED BY EMPLOYEE</td>
+                  <td class="text-center-cell">Rs.</td>
+                  <td class="text-num">0</td>
+                </tr>
+                <tr>
+                  <td class="text-center-cell font-bold">5</td>
+                  <td><strong>GROSS TOTAL INCOME (3+4)</strong></td>
+                  <td class="text-center-cell">Rs.</td>
+                  <td class="text-num font-bold" id="p1GTI">0</td>
+                </tr>
+                <tr>
+                  <td class="text-center-cell font-bold">6</td>
+                  <td>UNDER SECTION 24(1) DEDUCTION (H.B.A INT + P.TAX)</td>
+                  <td class="text-center-cell">Rs.</td>
+                  <td class="text-num" id="p1PTax">0</td>
+                </tr>
+                <tr>
+                  <td class="text-center-cell font-bold">7</td>
+                  <td><strong>STANDARD DEDUCTION</strong></td>
+                  <td class="text-center-cell">Rs.</td>
+                  <td class="text-num font-bold" id="p1StdDed">75,000</td>
+                </tr>
+                <tr>
+                  <td class="text-center-cell font-bold">8</td>
+                  <td><strong>INCOME CHARGEABLE UNDER 'SALARIES' (5-6-7)</strong></td>
+                  <td class="text-center-cell">Rs.</td>
+                  <td class="text-num font-bold" id="p1Chargeable">0</td>
+                </tr>
+                <tr>
+                  <td class="text-center-cell font-bold">9</td>
+                  <td colspan="3"><strong>Deductions under Chapter VI-A</strong> <span id="p1ViaNote" class="text-[7.5px] font-normal">(115BAC होने पर लागू नहीं)</span></td>
+                </tr>
+                <tr>
+                  <td>&nbsp;</td>
+                  <td>(A) Sections 80C, 80CCC and 80 CCD</td>
+                  <td class="text-center-cell">Rs.</td>
+                  <td class="text-num font-bold" id="p1SecA">0</td>
+                </tr>
+                <tr>
+                  <td>&nbsp;</td>
+                  <td colspan="3"><strong>(a) Section 80 C</strong></td>
+                </tr>
+                <tr><td>&nbsp;</td><td>(i) GPF/PRAN (NPS Total)</td><td class="text-center-cell">Rs.</td><td class="text-num" id="p1NPS">0</td></tr>
+                <tr><td>&nbsp;</td><td>(ii) LIC (including G.I.)</td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td>&nbsp;</td><td>(iii) Tuition fee</td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td>&nbsp;</td><td>(iv) Repayment of HBA</td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td>&nbsp;</td><td>(v) NSC/PPF</td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td>&nbsp;</td><td>(vi) LIC Premium</td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td>&nbsp;</td><td>(vii) Sukanya / P.O Insurance</td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td>&nbsp;</td><td><strong>(viii) Total section 80 C</strong></td><td class="text-center-cell">Rs.</td><td class="text-num font-bold" id="p1Tot80C">0</td></tr>
+                <tr><td>&nbsp;</td><td>(b) Sections 80 CCC</td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td>&nbsp;</td><td>(c) Sections 80 CCD</td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td>&nbsp;</td><td><strong>(B) Under Sections Chapter VI-A</strong></td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td>&nbsp;</td><td>Section 80 CCD (1B)</td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td>&nbsp;</td><td>Section 80 U</td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr>
+                  <td class="text-center-cell font-bold">10</td>
+                  <td><strong>AGGREGATE OF DEDUCTIBLE AMOUNT VI-A (A+B)</strong></td>
+                  <td class="text-center-cell">Rs.</td>
+                  <td class="text-num font-bold" id="p1TotVIA">0</td>
+                </tr>
+              </table>
+            </td>
+
+            <!-- RIGHT SIDE -->
+            <td style="width: 50%; padding: 0; vertical-align: top;">
+              <table class="w-full border-collapse compact-table">
+                <tr>
+                  <td class="text-center-cell font-bold" style="width:8%;">11</td>
+                  <td style="width:58%;"><strong>TOTAL INCOME (8-10)</strong></td>
+                  <td class="text-center-cell" style="width:10%;">Rs.</td>
+                  <td class="text-num font-bold" style="width:24%;" id="p1Taxable1">0</td>
+                </tr>
+                <tr>
+                  <td class="text-center-cell font-bold">12</td>
+                  <td>TOTAL INCOME (Rounded)</td>
+                  <td class="text-center-cell">Rs.</td>
+                  <td class="text-num font-bold" id="p1Taxable2">0</td>
+                </tr>
+                <tr>
+                  <td class="text-center-cell font-bold">13</td>
+                  <td>TAX ON TOTAL INCOME</td>
+                  <td class="text-center-cell">Rs.</td>
+                  <td class="text-num" id="p1TaxOnInc">0</td>
+                </tr>
+                <tr>
+                  <td class="text-center-cell font-bold">14</td>
+                  <td>TAX REBATE U/S 87 A</td>
+                  <td class="text-center-cell">Rs.</td>
+                  <td class="text-num" id="p1Rebate">0</td>
+                </tr>
+                <tr>
+                  <td class="text-center-cell font-bold">15</td>
+                  <td>TAX AFTER REBATE</td>
+                  <td class="text-center-cell">Rs.</td>
+                  <td class="text-num font-bold" id="p1TaxAfterRebate">0</td>
+                </tr>
+                <tr>
+                  <td class="text-center-cell font-bold">16</td>
+                  <td>EDUCATION &amp; HEALTH CESS (4%)</td>
+                  <td class="text-center-cell">Rs.</td>
+                  <td class="text-num" id="p1Cess">0</td>
+                </tr>
+                <tr>
+                  <td class="text-center-cell font-bold">17</td>
+                  <td><strong>TOTAL</strong></td>
+                  <td class="text-center-cell">Rs.</td>
+                  <td class="text-num font-bold" id="p1TaxTotal">0</td>
+                </tr>
+                <tr>
+                  <td class="text-center-cell font-bold">18</td>
+                  <td>RELIEF U/S 89(I)</td>
+                  <td class="text-center-cell">Rs.</td>
+                  <td class="text-num">0</td>
+                </tr>
+                <tr>
+                  <td class="text-center-cell font-bold">19</td>
+                  <td><strong>TOTAL PAYABLE TAX</strong></td>
+                  <td class="text-center-cell">Rs.</td>
+                  <td class="text-num font-bold" id="p1PayableTax">0</td>
+                </tr>
+                <tr>
+                  <td class="text-center-cell font-bold">20</td>
+                  <td>TAX DEDUCTED AT SOURCE</td>
+                  <td class="text-center-cell">Rs.</td>
+                  <td class="text-num font-bold" id="p1TDS">0</td>
+                </tr>
+                <tr>
+                  <td class="text-center-cell font-bold">21</td>
+                  <td><strong>TAX PAYABLE / REFUNDABLE</strong></td>
+                  <td class="text-center-cell">Rs.</td>
+                  <td class="text-num font-bold" id="p1NetPayable">0</td>
+                </tr>
+              </table>
+
+              <!-- DETAILS OF TAX DEDUCTED -->
+              <div class="text-center font-bold text-[8.8px] py-0.5 border-y border-black bg-slate-100">
+                DETAILS OF TAX DEDUCTED
+              </div>
+              <table class="w-full border-collapse compact-table">
+                <thead>
+                  <tr>
+                    <th class="text-center-cell" style="width:12%;">Sn. No.</th>
+                    <th class="text-center-cell" style="width:20%;">TDS</th>
+                    <th class="text-center-cell" style="width:23%;">Education Cess</th>
+                    <th class="text-center-cell" style="width:20%;">Total</th>
+                    <th class="text-center-cell" style="width:25%;">Date of Tax Deduction</th>
+                  </tr>
+                </thead>
+                <tbody id="p1TdsBody"></tbody>
+                <tfoot>
+                  <tr class="font-bold bg-slate-50">
+                    <td class="text-center-cell">Total</td>
+                    <td class="text-num" id="p1TdsColSum">0</td>
+                    <td class="text-num" id="p1CessColSum">0</td>
+                    <td class="text-num" id="p1GrandTdsSum">0</td>
+                    <td class="text-center-cell">&nbsp;</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Footer Declaration & Signature (anchored at bottom of A4 Page 1) -->
+      <div class="pt-2 mt-1">
+        <p class="text-[9.5px] leading-snug font-medium text-justify">
+          I, <span id="p1DeclName" class="dotted-blank">&nbsp;</span> , Son of Sri <span id="p1DeclFather" class="dotted-blank">&nbsp;</span> ,
+          D.P.O, Establishment, <span id="p1DeclDistrict" class="font-bold">Gopalganj</span> do hereby Certify that a sum of
+          Rs. <span id="p1DeclTaxSum" class="dotted-blank" style="min-width:90px;">0</span> has been deducted at source and paid to the credit of the Central Govt.
+          I further Certify that the information given above is true and correct based on the books of account, documents and other available records.
+        </p>
+
+        <div class="flex justify-between items-end mt-8 px-2">
+          <div class="text-[9px] font-semibold">
+            <div>Place: <span id="p1Place">Gopalganj</span></div>
+            <div class="mt-2">Date: ___________________</div>
+          </div>
+          <div class="text-center text-[9.5px] font-bold">
+            <div>District Programme Officer</div>
+            <div>Establishment, <span id="p1SignDistrict">Gopalganj</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: INCOME STATEMENT ==================== -->
+    <section class="a4-page" id="page2">
+      <div>
+        <!-- Title Header -->
+        <div class="flex items-center justify-between mb-1">
+          <div class="w-12"></div>
+          <div class="text-center text-[13px] font-extrabold tracking-wide uppercase">
+            INCOME STATEMENT OF SALARIED EMPLOYEE FOR TAX CALCULATION
+          </div>
+          <div class="w-12 text-right text-[8px] text-slate-500">Page 2/2</div>
+        </div>
+
+        <!-- Employee Header Table -->
+        <table class="gov-table compact-table mb-1.5">
+          <tr>
+            <td colspan="2" class="text-center-cell font-bold" style="font-size:9.5px;">Financial Year - <span id="p2FY">2026-27</span></td>
+            <td colspan="2" class="text-center-cell font-bold" style="font-size:9.5px;">Assessment Year - <span id="p2AY">2027-28</span></td>
+          </tr>
+          <tr>
+            <td style="width:20%;"><strong>Name of the Employee</strong></td>
+            <td style="width:32%; font-weight:700; font-size:9.5px;" id="p2EmpName">&nbsp;</td>
+            <td style="width:24%; text-align:center;"><strong>PAN NO. OF THE EMPLOYEE</strong></td>
+            <td style="width:24%; font-weight:700; text-align:center; font-size:9.5px;" id="p2EmpPan">&nbsp;</td>
+          </tr>
+          <tr>
+            <td><strong>Designation</strong></td>
+            <td style="font-weight:700; font-size:9.5px;" id="p2EmpDesig">&nbsp;</td>
+            <td colspan="2" class="text-center-cell font-bold" style="font-size:9.5px;" id="p2Treasury">Treasury Office - Gopalganj</td>
+          </tr>
+        </table>
+
+        <!-- 11-Column Monthly Salary Table -->
+        <table class="gov-table salary-table mb-2">
+          <thead>
+            <tr>
+              <th class="text-center-cell" style="width:12%;">Month</th>
+              <th class="text-center-cell" style="width:9%;">Pay</th>
+              <th class="text-center-cell" style="width:9%;">D.A.</th>
+              <th class="text-center-cell" style="width:8%;">H.R.</th>
+              <th class="text-center-cell" style="width:8%;">M.A.</th>
+              <th class="text-center-cell" style="width:7%;">C.T.A.</th>
+              <th class="text-center-cell" style="width:10%;">Total</th>
+              <th class="text-center-cell" style="width:10%;">P.F/NPS</th>
+              <th class="text-center-cell" style="width:8%;">P TAX</th>
+              <th class="text-center-cell" style="width:8%;">G.L.I</th>
+              <th class="text-center-cell" style="width:11%;">I. Tax</th>
+            </tr>
+            <tr>
+              <th class="text-center-cell">1</th>
+              <th class="text-center-cell">2</th>
+              <th class="text-center-cell">3</th>
+              <th class="text-center-cell">4</th>
+              <th class="text-center-cell">5</th>
+              <th class="text-center-cell">6</th>
+              <th class="text-center-cell">7</th>
+              <th class="text-center-cell">8</th>
+              <th class="text-center-cell">9</th>
+              <th class="text-center-cell">10</th>
+              <th class="text-center-cell">11</th>
+            </tr>
+          </thead>
+          <tbody id="p2SalaryBody"></tbody>
+          <tfoot>
+            <tr class="font-bold bg-slate-100">
+              <td class="text-center-cell">Total</td>
+              <td class="text-num" id="p2TotPay">0</td>
+              <td class="text-num" id="p2TotDA">0</td>
+              <td class="text-num" id="p2TotHR">0</td>
+              <td class="text-num" id="p2TotMA">0</td>
+              <td class="text-num">0</td>
+              <td class="text-num" id="p2TotGross">0</td>
+              <td class="text-num" id="p2TotNPS">0</td>
+              <td class="text-num" id="p2TotPTax">0</td>
+              <td class="text-num">0</td>
+              <td class="text-num" id="p2TotITax">0</td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <!-- Tax Calculation Sheet Title -->
+        <div class="text-center font-extrabold text-[10px] py-1">
+          INCOME TAX CALCULATION SHEET - <span id="p2SheetFY">2026-27</span>
+        </div>
+
+        <!-- Synced Calculation Table -->
+        <table class="gov-table compact-table">
+          <tr>
+            <td style="width: 50%; padding: 0; vertical-align: top; border-right: 1.4px solid #000;">
+              <table class="w-full border-collapse compact-table">
+                <tr>
+                  <th style="width:66%;">A. Whether option for taxation u/s 115BAC?</th>
+                  <th class="text-center-cell" style="width:10%;">&nbsp;</th>
+                  <th class="text-center-cell" style="width:24%; font-size:9.5px;" id="p2Regime">YES</th>
+                </tr>
+                <tr><td><strong>1. GROSS SALARY</strong></td><td class="text-center-cell">Rs.</td><td class="text-num font-bold" id="p2Gross">0</td></tr>
+                <tr><td>2.(a) LESS : Allowance exempt u/s 10(13A)</td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td>(b) LESS : Allowance exempt u/s 10(14)(i)</td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td><strong>3. BALANCE (1-2)</strong></td><td class="text-center-cell">Rs.</td><td class="text-num font-bold" id="p2Balance">0</td></tr>
+                <tr><td>4. ADD: ANY OTHER INCOME REPORTED</td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td><strong>5. GROSS TOTAL INCOME (3+4)</strong></td><td class="text-center-cell">Rs.</td><td class="text-num font-bold" id="p2GTI">0</td></tr>
+                <tr><td>6. UNDER SECTION 24(1) H.B.A INT + P.TAX</td><td class="text-center-cell">Rs.</td><td class="text-num" id="p2PTax">0</td></tr>
+                <tr><td><strong>7. STANDARD DEDUCTION</strong></td><td class="text-center-cell">Rs.</td><td class="text-num font-bold" id="p2StdDed">75,000</td></tr>
+                <tr><td><strong>8. INCOME CHARGEABLE UNDER 'SALARIES' (5-6-7)</strong></td><td class="text-center-cell">Rs.</td><td class="text-num font-bold" id="p2Chargeable">0</td></tr>
+                <tr><td colspan="3"><strong>9. Deductions under chapter VI-A</strong></td></tr>
+                <tr><td>(A) Sections 80C, 80CCC and 80 CCD</td><td class="text-center-cell">Rs.</td><td class="text-num font-bold" id="p2SecA">0</td></tr>
+                <tr><td colspan="3"><strong>(a) Section 80 C</strong></td></tr>
+                <tr><td>(i) GPF/PRAN (NPS Total)</td><td class="text-center-cell">Rs.</td><td class="text-num" id="p2NPS">0</td></tr>
+                <tr><td>(ii) LIC (including G.I.)</td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td>(iii) Tuition fee</td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td>(iv) Repayment of HBA</td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td>(v) NSC/PPF</td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td>(vi) LIC Premium</td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td>(vii) Sukanya / P.O Insurance</td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td><strong>(viii) Total section 80 C</strong></td><td class="text-center-cell">Rs.</td><td class="text-num font-bold" id="p2Tot80C">0</td></tr>
+                <tr><td>(b) Sections 80 CCC</td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td>(c) Sections 80 CCD</td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td><strong>(B) Under Sections Chapter VI-A</strong></td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td>Section 80 CCD (1B)</td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td>Section 80-EEA</td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td><strong>10. AGGREGATE OF DEDUCTIBLE AMOUNT VI-A (A+B)</strong></td><td class="text-center-cell">Rs.</td><td class="text-num font-bold" id="p2TotVIA">0</td></tr>
+              </table>
+            </td>
+
+            <td style="width: 50%; padding: 0; vertical-align: top;">
+              <table class="w-full border-collapse compact-table">
+                <tr>
+                  <td class="text-center-cell font-bold" style="width:8%;">11</td>
+                  <td style="width:58%;"><strong>TOTAL INCOME (8-10)</strong></td>
+                  <td class="text-center-cell" style="width:10%;">Rs.</td>
+                  <td class="text-num font-bold" style="width:24%;" id="p2Taxable1">0</td>
+                </tr>
+                <tr><td class="text-center-cell font-bold">12</td><td>TOTAL INCOME (Rounded)</td><td class="text-center-cell">Rs.</td><td class="text-num font-bold" id="p2Taxable2">0</td></tr>
+                <tr><td class="text-center-cell font-bold">13</td><td>TAX ON TOTAL INCOME</td><td class="text-center-cell">Rs.</td><td class="text-num" id="p2TaxOnInc">0</td></tr>
+                <tr><td class="text-center-cell font-bold">14</td><td>TAX REBATE U/S 87 A</td><td class="text-center-cell">Rs.</td><td class="text-num" id="p2Rebate">0</td></tr>
+                <tr><td class="text-center-cell font-bold">15</td><td>TAX AFTER REBATE</td><td class="text-center-cell">Rs.</td><td class="text-num font-bold" id="p2TaxAfterRebate">0</td></tr>
+                <tr><td class="text-center-cell font-bold">16</td><td>EDUCATION &amp; HEALTH CESS (4%)</td><td class="text-center-cell">Rs.</td><td class="text-num" id="p2Cess">0</td></tr>
+                <tr><td class="text-center-cell font-bold">17</td><td><strong>TOTAL</strong></td><td class="text-center-cell">Rs.</td><td class="text-num font-bold" id="p2TaxTotal">0</td></tr>
+                <tr><td class="text-center-cell font-bold">18</td><td>RELIEF U/S 89(I)</td><td class="text-center-cell">Rs.</td><td class="text-num">0</td></tr>
+                <tr><td class="text-center-cell font-bold">19</td><td><strong>TOTAL PAYABLE TAX</strong></td><td class="text-center-cell">Rs.</td><td class="text-num font-bold" id="p2PayableTax">0</td></tr>
+                <tr><td class="text-center-cell font-bold">20</td><td>TAX DEDUCTED AT SOURCE</td><td class="text-center-cell">Rs.</td><td class="text-num font-bold" id="p2TDS">0</td></tr>
+                <tr><td class="text-center-cell font-bold">21</td><td><strong>TAX PAYABLE / REFUNDABLE</strong></td><td class="text-center-cell">Rs.</td><td class="text-num font-bold" id="p2NetPayable">0</td></tr>
+              </table>
+
+              <div class="p-6 text-center">
+                <div class="font-bold text-[10.5px] mt-6">Tax Deduction From FEBRUARY-2027</div>
+                <div class="text-[8.5px] text-slate-600 mt-1" id="p2RegimeNote">(Under New Tax Regime u/s 115BAC)</div>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Bottom Signatures (anchored at bottom of A4 Page 2) -->
+      <div class="flex justify-between items-end pt-4 pb-1 px-4 text-[9.5px] font-bold">
+        <div class="underline">Signature of Employee</div>
+        <div class="text-center">
+          <div>District Programme Officer</div>
+          <div>Establishment, <span id="p2SignDistrict">Gopalganj</span></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    const MONTHS = [
+      'Mar-26', 'Apr-26', 'May-26', 'Jun-26', 'Jul-26', 'Aug-26',
+      'Sep-26', 'Oct-26', 'Nov-26', 'Dec-26', 'Jan-27', 'Feb-27'
+    ];
+    const STORAGE_KEY = 'bihar_edu_form16_profiles_v1';
+
+    // Format Indian currency number cleanly
+    function fmt(n) {
+      const val = Math.round(Number(n) || 0);
+      return val.toLocaleString('en-IN');
+    }
+
+    function showToast(msg, type = 'success') {
+      const el = document.getElementById('toastBanner');
+      el.className = 'mb-3 px-4 py-2.5 rounded-xl text-sm font-medium border shadow-sm transition';
+      if (type === 'success') {
+        el.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+      } else if (type === 'error') {
+        el.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+      } else {
+        el.classList.add('bg-blue-50', 'border-blue-200', 'text-blue-800');
+      }
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    // Build Monthly Input Grid
+    function initSalaryInputs() {
+      const tbody = document.getElementById('salaryInputBody');
+      tbody.innerHTML = MONTHS.map((m, idx) => {
+        const isSep = m === 'Sep-26';
+        return `
+          <tr class="${isSep ? 'bg-amber-50' : 'hover:bg-slate-50'}">
+            <td class="border border-slate-300 p-1.5 font-semibold ${isSep ? 'text-amber-900' : 'text-slate-700'}">
+              ${m} ${isSep ? '<span class="text-[10px] text-amber-700">(P.Tax)</span>' : ''}
+            </td>
+            <td class="border border-slate-300 p-1"><input type="number" min="0" value="0" data-row="${idx}" data-col="pay" class="sal-inp w-full text-right px-1.5 py-1 rounded border border-slate-200 focus:ring-1 focus:ring-blue-500" oninput="updateAll()" /></td>
+            <td class="border border-slate-300 p-1"><input type="number" min="0" value="0" data-row="${idx}" data-col="da" class="sal-inp w-full text-right px-1.5 py-1 rounded border border-slate-200 focus:ring-1 focus:ring-blue-500" oninput="updateAll()" /></td>
+            <td class="border border-slate-300 p-1"><input type="number" min="0" value="0" data-row="${idx}" data-col="ma" class="sal-inp w-full text-right px-1.5 py-1 rounded border border-slate-200 focus:ring-1 focus:ring-blue-500" oninput="updateAll()" /></td>
+            <td class="border border-slate-300 p-1"><input type="number" min="0" value="0" data-row="${idx}" data-col="hra" class="sal-inp w-full text-right px-1.5 py-1 rounded border border-slate-200 focus:ring-1 focus:ring-blue-500" oninput="updateAll()" /></td>
+            <td class="border border-slate-300 p-1"><input type="number" min="0" value="0" data-row="${idx}" data-col="nps" class="sal-inp w-full text-right px-1.5 py-1 rounded border border-slate-200 focus:ring-1 focus:ring-blue-500" oninput="updateAll()" /></td>
+            <td class="border border-slate-300 p-1"><input type="number" min="0" value="0" data-row="${idx}" data-col="ptax" class="sal-inp w-full text-right px-1.5 py-1 rounded border ${isSep ? 'border-amber-400 bg-white' : 'border-slate-200'} focus:ring-1 focus:ring-blue-500" oninput="updateAll()" /></td>
+            <td class="border border-slate-300 p-1"><input type="number" min="0" value="0" data-row="${idx}" data-col="itax" class="sal-inp w-full text-right px-1.5 py-1 rounded border border-slate-200 focus:ring-1 focus:ring-blue-500" oninput="updateAll()" /></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Copy Row 1 (Mar-26) to all 12 months
+    function copyFirstRowToAll() {
+      const cols = ['pay', 'da', 'ma', 'hra', 'nps', 'itax'];
+      cols.forEach(col => {
+        const firstVal = document.querySelector(`.sal-inp[data-row="0"][data-col="${col}"]`).value;
+        for (let r = 1; r < 12; r++) {
+          document.querySelector(`.sal-inp[data-row="${r}"][data-col="${col}"]`).value = firstVal;
+        }
+      });
+      updateAll();
+      showToast('Mar-26 की राशि सभी महीनों में कॉपी हो गई!', 'info');
+    }
+
+    // Switch Standard Deduction automatically when Tax Regime changes
+    function onRegimeChange() {
+      const regime = document.getElementById('taxRegime').value;
+      document.getElementById('stdDeduction').value = regime === 'YES' ? 75000 : 50000;
+      updateAll();
+    }
+
+    // Compute Income Tax (New Regime 115BAC FY 2026-27 & Old Regime)
+    function calculateTax(taxableIncome, regime) {
+      let tax = 0;
+      let rebate = 0;
+
+      if (regime === 'YES') {
+        // New Tax Regime u/s 115BAC slabs
+        if (taxableIncome > 2400000) tax += (taxableIncome - 2400000) * 0.30 + 300000;
+        else if (taxableIncome > 2000000) tax += (taxableIncome - 2000000) * 0.25 + 200000;
+        else if (taxableIncome > 1600000) tax += (taxableIncome - 1600000) * 0.20 + 120000;
+        else if (taxableIncome > 1200000) tax += (taxableIncome - 1200000) * 0.15 + 60000;
+        else if (taxableIncome > 800000) tax += (taxableIncome - 800000) * 0.10 + 20000;
+        else if (taxableIncome > 400000) tax += (taxableIncome - 400000) * 0.05;
+
+        // Rebate u/s 87A for taxable income up to 12,00,000
+        if (taxableIncome <= 1200000) {
+          rebate = Math.min(tax, 60000);
+        }
+      } else {
+        // Old Tax Regime slabs (below 60 yrs)
+        if (taxableIncome > 1000000) tax += (taxableIncome - 1000000) * 0.30 + 112500;
+        else if (taxableIncome > 500000) tax += (taxableIncome - 500000) * 0.20 + 12500;
+        else if (taxableIncome > 250000) tax += (taxableIncome - 250000) * 0.05;
+
+        // Rebate u/s 87A up to 5,00,000
+        if (taxableIncome <= 500000) {
+          rebate = Math.min(tax, 12500);
+        }
+      }
+
+      tax = Math.round(tax);
+      rebate = Math.round(rebate);
+      const afterRebate = Math.max(0, tax - rebate);
+      const cess = Math.round(afterRebate * 0.04);
+      const total = afterRebate + cess;
+      return { tax, rebate, afterRebate, cess, total };
+    }
+
+    // Core Live Sync Function
+    function updateAll() {
+      const empName = document.getElementById('empName').value.trim();
+      const empDesig = document.getElementById('empDesig').value.trim();
+      const empPan = document.getElementById('empPan').value.trim().toUpperCase();
+      const district = document.getElementById('district').value.trim() || '___________';
+      const deductorTan = document.getElementById('deductorTan').value.trim().toUpperCase();
+      const deductorPan = document.getElementById('deductorPan').value.trim().toUpperCase();
+      const deductorName = document.getElementById('deductorName').value.trim();
+      const deductorFather = document.getElementById('deductorFather').value.trim();
+      const fy = document.getElementById('fyInput').value.trim() || '2026-27';
+      const ay = document.getElementById('ayInput').value.trim() || '2027-28';
+      const regime = document.getElementById('taxRegime').value;
+      const stdDed = Number(document.getElementById('stdDeduction').value) || 0;
+      const daArrear = Number(document.getElementById('daArrear').value) || 0;
+      const daArrearNPS = Number(document.getElementById('daArrearNPS').value) || 0;
+      const otherArrear = Number(document.getElementById('otherArrear').value) || 0;
+      const otherArrearNPS = Number(document.getElementById('otherArrearNPS').value) || 0;
+
+      // Update Header Fields (Page 1 & 2)
+      document.getElementById('p1Employer').textContent = `District Programme Officer, Establishment, ${district}`;
+      document.getElementById('p1Employee').textContent = empName ? (empDesig ? `${empName}, ${empDesig}` : empName) : '';
+      document.getElementById('p1EmpPan').textContent = empPan;
+      document.getElementById('p1DeductorTan').textContent = deductorTan;
+      document.getElementById('p1DeductorPan').textContent = deductorPan;
+      document.getElementById('p1FY').textContent = fy;
+      document.getElementById('p1AY').textContent = ay;
+      document.getElementById('p1AY2').textContent = ay;
+      document.getElementById('p1DeclDistrict').textContent = district;
+      document.getElementById('p1Place').textContent = district;
+      document.getElementById('p1SignDistrict').textContent = district;
+
+      // Optional Deductor Name & Father Name -> dotted space if blank
+      document.getElementById('p1DeclName').textContent = deductorName || '\u00A0';
+      document.getElementById('p1DeclFather').textContent = deductorFather || '\u00A0';
+
+      document.getElementById('p2FY').textContent = fy;
+      document.getElementById('p2SheetFY').textContent = fy;
+      document.getElementById('p2AY').textContent = ay;
+      document.getElementById('p2EmpName').textContent = empName;
+      document.getElementById('p2EmpDesig').textContent = empDesig;
+      document.getElementById('p2EmpPan').textContent = empPan;
+      document.getElementById('p2Treasury').textContent = `Treasury Office - ${district}`;
+      document.getElementById('p2SignDistrict').textContent = district;
+
+      // Read Monthly Inputs & Render Page 2 Table + Page 1 TDS Table
+      let sumPay = 0, sumDA = 0, sumMA = 0, sumHRA = 0, sumNPS = 0, sumPTax = 0, sumITax = 0;
+      let p2Rows = '';
+      let p1TdsRows = '';
+
+      MONTHS.forEach((m, r) => {
+        const pay = Number(document.querySelector(`.sal-inp[data-row="${r}"][data-col="pay"]`).value) || 0;
+        const da = Number(document.querySelector(`.sal-inp[data-row="${r}"][data-col="da"]`).value) || 0;
+        const ma = Number(document.querySelector(`.sal-inp[data-row="${r}"][data-col="ma"]`).value) || 0;
+        const hra = Number(document.querySelector(`.sal-inp[data-row="${r}"][data-col="hra"]`).value) || 0;
+        const nps = Number(document.querySelector(`.sal-inp[data-row="${r}"][data-col="nps"]`).value) || 0;
+        const ptax = Number(document.querySelector(`.sal-inp[data-row="${r}"][data-col="ptax"]`).value) || 0;
+        const itax = Number(document.querySelector(`.sal-inp[data-row="${r}"][data-col="itax"]`).value) || 0;
+        const rowTot = pay + da + ma + hra;
+
+        sumPay += pay; sumDA += da; sumMA += ma; sumHRA += hra;
+        sumNPS += nps; sumPTax += ptax; sumITax += itax;
+
+        p2Rows += `
+          <tr>
+            <td class="text-center-cell font-semibold">${m}</td>
+            <td class="text-num">${pay ? fmt(pay) : ''}</td>
+            <td class="text-num">${da ? fmt(da) : ''}</td>
+            <td class="text-num">${hra ? fmt(hra) : ''}</td>
+            <td class="text-num">${ma ? fmt(ma) : ''}</td>
+            <td class="text-num"></td>
+            <td class="text-num font-semibold">${rowTot ? fmt(rowTot) : ''}</td>
+            <td class="text-num">${nps ? fmt(nps) : ''}</td>
+            <td class="text-num">${ptax ? fmt(ptax) : ''}</td>
+            <td class="text-num"></td>
+            <td class="text-num">${itax ? fmt(itax) : ''}</td>
+          </tr>
+        `;
+
+        p1TdsRows += `
+          <tr>
+            <td class="text-center-cell">${r + 1}</td>
+            <td class="text-num">${itax ? fmt(itax) : ''}</td>
+            <td class="text-num"></td>
+            <td class="text-num">${itax ? fmt(itax) : ''}</td>
+            <td class="text-center-cell">${m}</td>
+          </tr>
+        `;
+      });
+
+      // Add Arrear rows to Page 2 table
+      p2Rows += `
+        <tr>
+          <td class="text-center-cell font-semibold">DA ARREAR</td>
+          <td class="text-num"></td>
+          <td class="text-num">${daArrear ? fmt(daArrear) : ''}</td>
+          <td class="text-num"></td><td class="text-num"></td><td class="text-num"></td>
+          <td class="text-num font-semibold">${daArrear ? fmt(daArrear) : ''}</td>
+          <td class="text-num">${daArrearNPS ? fmt(daArrearNPS) : ''}</td>
+          <td class="text-num"></td><td class="text-num"></td><td class="text-num"></td>
+        </tr>
+        <tr>
+          <td class="text-center-cell font-semibold">ARREAR</td>
+          <td class="text-num">${otherArrear ? fmt(otherArrear) : ''}</td>
+          <td class="text-num"></td><td class="text-num"></td><td class="text-num"></td><td class="text-num"></td>
+          <td class="text-num font-semibold">${otherArrear ? fmt(otherArrear) : ''}</td>
+          <td class="text-num">${otherArrearNPS ? fmt(otherArrearNPS) : ''}</td>
+          <td class="text-num"></td><td class="text-num"></td><td class="text-num"></td>
+        </tr>
+      `;
+
+      const grossSalary = sumPay + sumDA + sumMA + sumHRA + daArrear + otherArrear;
+      const totalNPS = sumNPS + daArrearNPS + otherArrearNPS;
+      document.getElementById('liveGrossBadge').textContent = `₹${fmt(grossSalary)}`;
+
+      document.getElementById('p2SalaryBody').innerHTML = p2Rows;
+      document.getElementById('p2TotPay').textContent = fmt(sumPay + otherArrear);
+      document.getElementById('p2TotDA').textContent = fmt(sumDA + daArrear);
+      document.getElementById('p2TotHR').textContent = fmt(sumHRA);
+      document.getElementById('p2TotMA').textContent = fmt(sumMA);
+      document.getElementById('p2TotGross').textContent = fmt(grossSalary);
+      document.getElementById('p2TotNPS').textContent = fmt(totalNPS);
+      document.getElementById('p2TotPTax').textContent = fmt(sumPTax);
+      document.getElementById('p2TotITax').textContent = fmt(sumITax);
+
+      document.getElementById('p1TdsBody').innerHTML = p1TdsRows;
+      document.getElementById('p1TdsColSum').textContent = fmt(sumITax);
+      document.getElementById('p1CessColSum').textContent = '0';
+      document.getElementById('p1GrandTdsSum').textContent = fmt(sumITax);
+      document.getElementById('p1DeclTaxSum').textContent = fmt(sumITax);
+
+      // Deductions & Taxable Income
+      // In Old Regime (NO), P.Tax is allowed u/s 16(iii)/6 and 80C (NPS capped at 1,50,000) is allowed
+      const pTaxAllowed = regime === 'NO' ? sumPTax : 0;
+      const chargeable = Math.max(0, grossSalary - pTaxAllowed - stdDed);
+      const sec80CAllowed = regime === 'NO' ? Math.min(totalNPS, 150000) : 0;
+      const totalVIA = sec80CAllowed;
+      const taxableIncome = Math.max(0, chargeable - totalVIA);
+      const roundedTaxable = Math.round(taxableIncome / 10) * 10;
+
+      const t = calculateTax(roundedTaxable, regime);
+      const netPayable = t.total - sumITax;
+
+      // Sync to both Page 1 & Page 2
+      ['p1', 'p2'].forEach(p => {
+        document.getElementById(`${p}Regime`).textContent = regime;
+        document.getElementById(`${p}Gross`).textContent = fmt(grossSalary);
+        document.getElementById(`${p}Balance`).textContent = fmt(grossSalary);
+        document.getElementById(`${p}GTI`).textContent = fmt(grossSalary);
+        document.getElementById(`${p}PTax`).textContent = fmt(pTaxAllowed);
+        document.getElementById(`${p}StdDed`).textContent = fmt(stdDed);
+        document.getElementById(`${p}Chargeable`).textContent = fmt(chargeable);
+        document.getElementById(`${p}NPS`).textContent = fmt(totalNPS);
+        document.getElementById(`${p}Tot80C`).textContent = fmt(sec80CAllowed);
+        document.getElementById(`${p}SecA`).textContent = fmt(sec80CAllowed);
+        document.getElementById(`${p}TotVIA`).textContent = fmt(totalVIA);
+        document.getElementById(`${p}Taxable1`).textContent = fmt(taxableIncome);
+        document.getElementById(`${p}Taxable2`).textContent = fmt(roundedTaxable);
+        document.getElementById(`${p}TaxOnInc`).textContent = fmt(t.tax);
+        document.getElementById(`${p}Rebate`).textContent = fmt(t.rebate);
+        document.getElementById(`${p}TaxAfterRebate`).textContent = fmt(t.afterRebate);
+        document.getElementById(`${p}Cess`).textContent = fmt(t.cess);
+        document.getElementById(`${p}TaxTotal`).textContent = fmt(t.total);
+        document.getElementById(`${p}PayableTax`).textContent = fmt(t.total);
+        document.getElementById(`${p}TDS`).textContent = fmt(sumITax);
+        document.getElementById(`${p}NetPayable`).textContent = fmt(netPayable);
+      });
+
+      document.getElementById('p1ViaNote').textContent = regime === 'YES' ? '(115BAC होने पर लागू नहीं)' : '(Old Regime - अधिकतम ₹1,50,000)';
+      document.getElementById('p2RegimeNote').textContent = regime === 'YES' ? '(Under New Tax Regime u/s 115BAC)' : '(Under Old Tax Regime)';
+    }
+
+    // ==================== LOCALSTORAGE PROFILE MANAGEMENT ====================
+    function getProfiles() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function refreshProfileDropdown() {
+      const select = document.getElementById('profileSelect');
+      const profiles = getProfiles();
+      const keys = Object.keys(profiles).sort();
+      select.innerHTML = '<option value="">-- कोई सेव किया गया कर्मचारी चुनें --</option>' +
+        keys.map(k => `<option value="${k}">${k}</option>`).join('');
+    }
+
+    function saveCurrentProfile() {
+      const name = document.getElementById('empName').value.trim();
+      const pan = document.getElementById('empPan').value.trim();
+      if (!name) {
+        showToast('कृपया सेव करने से पहले कर्मचारी का नाम लिखें।', 'error');
+        return;
+      }
+      const key = pan ? `${name} (${pan})` : name;
+      const rows = MONTHS.map((_, r) => ({
+        pay: document.querySelector(`.sal-inp[data-row="${r}"][data-col="pay"]`).value,
+        da: document.querySelector(`.sal-inp[data-row="${r}"][data-col="da"]`).value,
+        ma: document.querySelector(`.sal-inp[data-row="${r}"][data-col="ma"]`).value,
+        hra: document.querySelector(`.sal-inp[data-row="${r}"][data-col="hra"]`).value,
+        nps: document.querySelector(`.sal-inp[data-row="${r}"][data-col="nps"]`).value,
+        ptax: document.querySelector(`.sal-inp[data-row="${r}"][data-col="ptax"]`).value,
+        itax: document.querySelector(`.sal-inp[data-row="${r}"][data-col="itax"]`).value
+      }));
+
+      const profiles = getProfiles();
+      profiles[key] = {
+        empName: name,
+        empDesig: document.getElementById('empDesig').value,
+        empPan: pan,
+        district: document.getElementById('district').value,
+        deductorTan: document.getElementById('deductorTan').value,
+        deductorPan: document.getElementById('deductorPan').value,
+        deductorName: document.getElementById('deductorName').value,
+        deductorFather: document.getElementById('deductorFather').value,
+        taxRegime: document.getElementById('taxRegime').value,
+        stdDeduction: document.getElementById('stdDeduction').value,
+        fyInput: document.getElementById('fyInput').value,
+        ayInput: document.getElementById('ayInput').value,
+        daArrear: document.getElementById('daArrear').value,
+        daArrearNPS: document.getElementById('daArrearNPS').value,
+        otherArrear: document.getElementById('otherArrear').value,
+        otherArrearNPS: document.getElementById('otherArrearNPS').value,
+        rows
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
+      refreshProfileDropdown();
+      document.getElementById('profileSelect').value = key;
+      showToast(`"${key}" का डेटा सफलतापूर्वक सेव हो गया!`);
+    }
+
+    function loadSelectedProfile() {
+      const key = document.getElementById('profileSelect').value;
+      if (!key) return;
+      const p = getProfiles()[key];
+      if (!p) return;
+
+      document.getElementById('empName').value = p.empName || '';
+      document.getElementById('empDesig').value = p.empDesig || '';
+      document.getElementById('empPan').value = p.empPan || '';
+      document.getElementById('district').value = p.district || 'Gopalganj';
+      document.getElementById('deductorTan').value = p.deductorTan || 'PTND01409C';
+      document.getElementById('deductorPan').value = p.deductorPan || '';
+      document.getElementById('deductorName').value = p.deductorName || '';
+      document.getElementById('deductorFather').value = p.deductorFather || '';
+      document.getElementById('taxRegime').value = p.taxRegime || 'YES';
+      document.getElementById('stdDeduction').value = p.stdDeduction || (p.taxRegime === 'NO' ? 50000 : 75000);
+      document.getElementById('fyInput').value = p.fyInput || '2026-27';
+      document.getElementById('ayInput').value = p.ayInput || '2027-28';
+      document.getElementById('daArrear').value = p.daArrear || 0;
+      document.getElementById('daArrearNPS').value = p.daArrearNPS || 0;
+      document.getElementById('otherArrear').value = p.otherArrear || 0;
+      document.getElementById('otherArrearNPS').value = p.otherArrearNPS || 0;
+
+      if (Array.isArray(p.rows)) {
+        p.rows.forEach((row, r) => {
+          Object.keys(row).forEach(col => {
+            const el = document.querySelector(`.sal-inp[data-row="${r}"][data-col="${col}"]`);
+            if (el) el.value = row[col];
+          });
+        });
+      }
+      updateAll();
+      showToast(`"${key}" लोड हो गया!`, 'info');
+    }
+
+    function deleteSelectedProfile() {
+      const key = document.getElementById('profileSelect').value;
+      if (!key) return;
+      const profiles = getProfiles();
+      delete profiles[key];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
+      refreshProfileDropdown();
+      showToast(`"${key}" डिलीट कर दिया गया।`, 'error');
+    }
+
+    function resetForm() {
+      document.getElementById('empName').value = '';
+      document.getElementById('empDesig').value = '';
+      document.getElementById('empPan').value = '';
+      document.getElementById('deductorName').value = '';
+      document.getElementById('deductorFather').value = '';
+      document.getElementById('deductorPan').value = '';
+      document.getElementById('taxRegime').value = 'YES';
+      document.getElementById('stdDeduction').value = 75000;
+      document.getElementById('daArrear').value = 0;
+      document.getElementById('daArrearNPS').value = 0;
+      document.getElementById('otherArrear').value = 0;
+      document.getElementById('otherArrearNPS').value = 0;
+      document.querySelectorAll('.sal-inp').forEach(el => el.value = 0);
+      updateAll();
+      showToast('फॉर्म रीसेट कर दिया गया।', 'info');
+    }
+
+    // Initialize on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      initSalaryInputs();
+      refreshProfileDropdown();
+      updateAll();
+    });
+  </script>
+</body>
+</html>

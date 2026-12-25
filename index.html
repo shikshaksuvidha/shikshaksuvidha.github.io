@@ -89,7 +89,26 @@ nav{font-size:12px;color:#dcece6}
 .support-btn:focus-visible{outline:3px solid #9acdaf;outline-offset:3px}
 .support-qr{display:none;margin:20px auto 0;padding-top:18px;border-top:1px solid #dcebe1}
 .support-qr.is-open{display:block}
-.qr-placeholder{
+.qr-placeholder {
+  width: 220px;
+  height: 220px;
+  margin: 16px auto;
+  background: white;
+  border: 1px solid #e2e8e4;
+  border-radius: 12px;
+  padding: 8px;
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-placeholder img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
  width:180px;height:180px;margin:12px auto;background:white;
  border:1px dashed #a8c5b2;border-radius:10px;display:flex;
  align-items:center;justify-content:center;color:#809286;font-size:13px;padding:12px
@@ -202,7 +221,21 @@ footer p{margin:2px 0}
    <button class="support-btn" id="supportToggle" type="button" aria-expanded="false" aria-controls="supportQR">❤️ स्वैच्छिक सहयोग करें</button>
    <div id="supportQR" class="support-qr" aria-hidden="true">
     <p><strong>आपके सहयोग के लिए धन्यवाद!</strong></p>
-    <div class="qr-placeholder">आपका UPI QR यहाँ दिखाई देगा</div>
+    <div class="qr-placeholder">
+  <img src="upi-qr.png"
+       alt="Dipanshu The Teacher का UPI QR Code"
+       style="width:100%;height:100%;object-fit:contain;">
+</div>
+
+<p style="margin:12px 0 8px;">
+  UPI ID: <strong>deepak4achieve@oksbi</strong>
+</p>
+
+<button type="button"
+ onclick="navigator.clipboard.writeText('deepak4achieve@oksbi').then(()=>this.textContent='✓ UPI ID कॉपी हो गई')"
+ class="support-btn">
+  UPI ID कॉपी करें
+</button>
     <p class="support-note">कोई निश्चित राशि नहीं। सहयोग पूरी तरह आपकी इच्छा पर निर्भर है।</p>
    </div>
   </div>

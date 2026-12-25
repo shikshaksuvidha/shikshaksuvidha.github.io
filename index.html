@@ -141,6 +141,94 @@ nav{font-size:13px;color:#dcece6}
   padding:9px 5px;
  }
 }
+ /* Support Section */
+.support-section {
+  margin: 30px auto;
+  width: 100%;
+}
+
+.support-card {
+  background: #f4faf6;
+  border: 1px solid #dcebe1;
+  border-radius: 16px;
+  padding: 24px 20px;
+  text-align: center;
+  max-width: 760px;
+  margin: auto;
+}
+
+.support-icon {
+  font-size: 30px;
+  color: #26965b;
+  margin-bottom: 8px;
+}
+
+.support-card h3 {
+  color: #234b35;
+  font-size: 19px;
+  margin: 5px 0 10px;
+}
+
+.support-card p {
+  color: #58685e;
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 0 auto 16px;
+  max-width: 580px;
+}
+
+.support-btn {
+  background: #238b50;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  padding: 11px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.support-btn:hover {
+  background: #176c3b;
+}
+
+.support-qr {
+  display: none;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid #dcebe1;
+}
+
+.qr-placeholder {
+  width: 180px;
+  height: 180px;
+  margin: 12px auto;
+  background: white;
+  border: 1px dashed #a8c5b2;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #809286;
+  font-size: 13px;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+.support-card p.support-note {
+  font-size: 12px;
+  margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+  .support-section {
+    margin: 22px auto;
+  }
+
+  .support-card {
+    padding: 20px 15px;
+  }
+}
 </style>
 
 <!-- Google Analytics -->
@@ -244,7 +332,43 @@ nav{font-size:13px;color:#dcece6}
  <strong>शिक्षक सुविधा</strong>
  <p>एक शिक्षक की पहल • शिक्षकों की सुविधा के लिए</p>
  <p style="margin-top:8px">© 2026 शिक्षक सुविधा</p>
+ <section class="support-section">
+  <div class="support-card">
+    <div class="support-icon">♡</div>
+    <h3>क्या Shikshak Suvidha आपके काम आई?</h3>
+    <p>
+      अगर इस वेबसाइट के किसी टूल ने आपका काम आसान किया है
+      और आप चाहें, तो इसके विकास एवं रखरखाव में
+      अपनी इच्छानुसार स्वैच्छिक आर्थिक सहयोग कर सकते हैं।
+    </p>
+
+    <button class="support-btn" onclick="toggleSupport()">
+      ❤️ स्वैच्छिक सहयोग करें
+    </button>
+
+    <div id="supportQR" class="support-qr">
+      <p><strong>आपके सहयोग के लिए धन्यवाद!</strong></p>
+      <div class="qr-placeholder">
+        आपका UPI QR यहाँ दिखाई देगा
+      </div>
+      <p class="support-note">
+        कोई निश्चित राशि नहीं। सहयोग पूरी तरह आपकी इच्छा पर निर्भर है।
+      </p>
+    </div>
+  </div>
+</section>
 </footer>
 
+ <script>
+function toggleSupport() {
+  const qr = document.getElementById("supportQR");
+
+  if (qr.style.display === "block") {
+    qr.style.display = "none";
+  } else {
+    qr.style.display = "block";
+  }
+}
+</script>
 </body>
 </html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://shikshaksuvidha.github.io/sitemap.xml

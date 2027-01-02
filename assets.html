@@ -745,6 +745,10 @@
           <input type="text" data-bind="dob" placeholder="DD/MM/YYYY">
         </div>
         <div class="field-group">
+          <label>Aadhaar Number (आधार नंबर)</label>
+          <input type="text" data-bind="aadhaarNo" placeholder="XXXX XXXX XXXX" maxlength="14" inputmode="numeric">
+        </div>
+        <div class="field-group">
           <label>Class / Group (Default: C)</label>
           <input type="text" data-bind="empClass" value="C">
         </div>
@@ -885,6 +889,11 @@
             <td><span class="personal-line" id="out_dob">&nbsp;</span></td>
           </tr>
           <tr>
+            <td>Aadhaar No.</td>
+            <td>:-</td>
+            <td><span class="personal-line" id="out_aadhaarNo">&nbsp;</span></td>
+          </tr>
+          <tr>
             <td>Class/Group <span style="font-size:9pt;">(A/B/C)</span></td>
             <td>:-</td>
             <td><span class="personal-line" id="out_empClass" style="min-width: 80px;">C</span></td>
@@ -1007,6 +1016,7 @@
     pranNo: '',
     gender: '',
     dob: '',
+    aadhaarNo: '',
     empClass: 'C',
     cadre: 'TEACHER',
     homeDistrict: '',
@@ -1261,6 +1271,7 @@
     document.getElementById('out_pranNo').textContent = valOrNil(state.pranNo);
     document.getElementById('out_gender').textContent = valOrNil(state.gender);
     document.getElementById('out_dob').textContent = valOrNil(state.dob);
+    document.getElementById('out_aadhaarNo').textContent = valOrNil(state.aadhaarNo);
     document.getElementById('out_empClass').textContent = (state.empClass || '').trim() || 'C';
     document.getElementById('out_cadre').textContent = (state.cadre || '').trim() || 'TEACHER';
     document.getElementById('out_homeDistrict').textContent = valOrNil(state.homeDistrict);
